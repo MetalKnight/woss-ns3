@@ -48,6 +48,11 @@ using namespace ns3;
  * The WOSS library will create:
  *  -# an output result database in binary formact, \see Experiment::InitWossHelper ResDbFilePath attribute
  *  -# a temporary directory with the original bellhop output files \see Experiment::InitWossHelper WossWorkDirPath attribute
+ *
+ * The default Bellhop model is BELLHOP_3D; set the BellhopModel command-line
+ * parameter to 0 to run the example in 2D mode. The custom bathymetry is a
+ * circle-symmetric radial profile, so the same environmental data is valid in
+ * both 2D and 3D modes; no custom altimetry is set.
  */
 class Experiment
 {
@@ -63,6 +68,7 @@ public:
   bool m_useMultithread; //!< Enable/disable WOSS multithread feature.
   bool m_useThreadPool; //!< Enable/disable WOSS multithread thread pool feature.
   bool m_useTimeEvolution; //!< Enable/disable the WOSS time evolution feature.
+  uint32_t m_bellhopModel; //!< Bellhop model: 0 = BELLHOP_2D, 1 = BELLHOP_3D (default), 2 = BELLHOP_N2D.
   uint32_t m_bytesTotal; //!< Total number of bytes received in a simulation run.
   UanTxMode m_dataMode; //!< List of UanTxModes used for data channels.
 

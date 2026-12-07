@@ -47,6 +47,8 @@ main (int argc, char *argv[])
 
 
 #include <fstream>
+#include <sstream>
+#include <cmath>
 
 using namespace ns3;
 
@@ -64,6 +66,7 @@ Experiment::Experiment ()
     m_useMultithread (true),
     m_useThreadPool (true),
     m_useTimeEvolution (false),
+    m_bellhopModel (1),
     m_bytesTotal (0),
     m_dataMode ()
 {
@@ -75,6 +78,7 @@ Experiment::InitWossHelper (Ptr<WossHelper> wossHelper, Ptr<WossPropModel> wossP
 {
   wossHelper->SetAttribute ("ResDbUseBinary", BooleanValue (false));
   wossHelper->SetAttribute ("ResDbUseTimeArr", BooleanValue (true));
+  wossHelper->SetAttribute ("WossTotalRuns", IntegerValue(2));
   wossHelper->SetAttribute ("ResDbFilePath", StringValue ("./woss-aloha-example-output/res-db/"));
   wossHelper->SetAttribute ("ResDbFileName", StringValue ("woss-aloha-example-results.dat"));
   if (m_databasePath != "")
@@ -98,6 +102,8 @@ Experiment::InitWossHelper (Ptr<WossHelper> wossHelper, Ptr<WossPropModel> wossP
 #endif // defined (WOSS_NETCDF_SUPPORT)
     }
   wossHelper->SetAttribute ("WossCleanWorkDir", BooleanValue (false));
+  // In 3D mode (WossBellhopModel = 1 or 2) WOSS overrides this binary name internally with
+  // bellhop3d.exe, whose directory (/opt/ns/at/at_extracted/bin) must be on PATH.
   wossHelper->SetAttribute ("WossBellhopBinName", StringValue ("bellhop.exe"));
   wossHelper->SetAttribute ("WossWorkDirPath", StringValue ("./woss-aloha-example-output/work-dir/"));
   wossHelper->SetAttribute ("WossSimTime", StringValue ("1|10|2012|0|1|1|1|10|2012|0|1|1"));
@@ -107,14 +113,163 @@ Experiment::InitWossHelper (Ptr<WossHelper> wossHelper, Ptr<WossPropModel> wossP
   wossHelper->SetAttribute ("WossManagerTotalThreads", IntegerValue (0));
   wossHelper->SetAttribute ("WossManagerUseMultithread", BooleanValue (m_useMultithread));
   wossHelper->SetAttribute ("WossManagerUseThreadPool", BooleanValue (m_useThreadPool));
+  wossHelper->SetAttribute ("WossBellhopModel", IntegerValue (m_bellhopModel));
+  wossHelper->SetAttribute ("WossMinThetaRx3D", DoubleValue (-10.0));
+  wossHelper->SetAttribute ("WossMaxThetaRx3D", DoubleValue (10.0));
+  wossHelper->SetAttribute ("WossThetaStepsRx3D", IntegerValue (3));
+  wossHelper->SetAttribute ("WossMinBetaTx3D", DoubleValue (-10.0));
+  wossHelper->SetAttribute ("WossMaxBetaTx3D", DoubleValue (10.0));
+  wossHelper->SetAttribute ("WossBetaStepsTx3D", IntegerValue (3));
+  wossHelper->SetAttribute ("WossBoxX3D", DoubleValue (-1.0));
+  wossHelper->SetAttribute ("WossBoxY3D", DoubleValue (-1.0));
+  wossHelper->SetAttribute ("WossYRange3D", DoubleValue (-1.0));
+  wossHelper->SetAttribute ("WossYSteps3D", IntegerValue (15));
+  // The remaining Bellhop writer parameters required by the 3D pipeline: in 3D
+  // mode the bathymetry method must be 'R' or 'C' and the altimetry type first
+  // char 'R' or 'C'; in 2D mode the valid values are 'S'/'D' and 'L'. 
+  // This example can run in both modes through the BellhopModel
+  // command-line parameter, so the two mode-dependent codes are selected here.
+  const bool is3D = (m_bellhopModel != 0);
+  wossHelper->SetAttribute ("WossBellhopMode", StringValue ("A"));
+  wossHelper->SetAttribute ("WossBellhopBathyType", StringValue ("LL"));
+  wossHelper->SetAttribute ("WossBathyWriteMethod", StringValue (is3D ? "R" : "D"));
+  wossHelper->SetAttribute ("WossBellhopAltimType", StringValue (is3D ? "RL" : "LL"));
 
   wossHelper->Initialize (wossProp);
 
   if (m_databasePath == "")
     {
-      wossHelper->SetCustomBathymetry ("5|0.0|100.0|100.0|200.0|300.0|150.0|400.0|100.0|700.0|300.0", txCoordZ);
-      wossHelper->SetCustomSediment ("TestSediment|1560.0|200.0|1.5|0.9|0.8|300.0");
-      wossHelper->SetCustomSsp ("12|0|1508.42|10|1508.02|20|1507.71|30|1507.53|50|1507.03|75|1507.56|100|1508.08|125|1508.49|150|1508.91|200|1509.75|250|1510.58|300|1511.42");
+      // ---- Cave scenario: full logic of the WOSS cave scenario
+      // (src/woss/tests/woss-bellhop-test.cpp doInit()). A single cave-centred,
+      // circle-symmetric world map keyed at the reference coordinate txCoordZ
+      // (the cave origin, exactly like woss-bellhop-test.cpp keys every
+      // setCustom* call at tx_coordz) with the all-bearings sentinel (-190.0),
+      // so the same data is valid in 2D and 3D mode:
+      //  - bathymetry: radial line depth = bathyValue (|r|)
+      //  - altimetry (ceiling): radial line altitude = ceilingValue (|r|)
+      //  - SSP: the inside-cave profile is stored as a range line over
+      //    [0, cave_radius], the outside-cave profile at
+      //    cave_radius + 0.25 * (m_maxRange - cave_radius)
+      //  - sediment: per range, inside the cave the bottom AND the top layers
+      //    are HARD_BOTTOM, outside they are CLAY (bottom) and AIR (top)
+      const double all_bearings = -190.0; // woss::WossDbManager::CCBathymetry::DB_CDATA_ALL_MEDIUM_KEYS
+      const int n_steps = 61;
+      const double max_req = 3000.0;           // map half-extent [m]
+      const double cave_radius = 450.0;        // rim radius [m] (cave entrance)
+      const double rim_shelf_width = 5.0;      // flat rim extent [m]
+      const double open_start_depth = 300.0;   // at |r| = max_req [m]
+      const double open_end_depth = 50.0;      // at |r| = cave_radius [m]
+      const double floor_center_depth = 100.0; // at r = 0 [m]
+      // Cave ceiling (altitude [m]; 0.0 = sea surface) — woss-bellhop-test values.
+      const double ceiling_rim_depth = 10.0;   // at |r| = cave_radius [m]
+      const double ceiling_center_depth = 7.5; // at r = 0 [m]
+      // SSP placement — woss-bellhop-test values, D = the example maximum range.
+      const double ssp_inside_range = 0.0;
+      const double ssp_outside_range = cave_radius
+                                      + 0.25 * (static_cast<double> (m_maxRange) - cave_radius);
+      const int ssp_inside_samples = 4;
+      const std::string ssp_inside_string = "19|0.0|1515.00|5.0|1508.00|10.0|1498.00|15.0|1489.00|"
+                                            "20.0|1484.00|30.0|1481.00|50.0|1479.80|75.0|1480.20|"
+                                            "100.0|1480.60|150.0|1481.40|200.0|1482.20|250.0|1483.00|"
+                                            "300.0|1483.80|400.0|1485.40|500.0|1487.00|600.0|1488.60|"
+                                            "700.0|1490.20|850.0|1492.60|1000.0|1495.00";
+      const std::string ssp_outside_string = "19|0.0|1525.00|5.0|1527.50|10.0|1528.00|15.0|1525.00|"
+                                             "20.0|1518.00|30.0|1505.00|50.0|1492.00|75.0|1486.00|"
+                                             "100.0|1483.00|150.0|1481.00|200.0|1480.00|250.0|1479.50|"
+                                             "300.0|1479.50|400.0|1481.10|500.0|1482.70|600.0|1484.30|"
+                                             "700.0|1485.90|850.0|1488.30|1000.0|1490.70";
+
+      // Radial profile helpers (pure functions of a = |r|, a in [0, max_req]).
+      auto bathyValue = [&] (double a) -> double
+        {
+          if (a >= max_req)
+            {
+              return open_start_depth;
+            }
+          if (a >= cave_radius)
+            {
+              return open_end_depth + (open_start_depth - open_end_depth)
+                     * (a - cave_radius) / (max_req - cave_radius);
+            }
+          if (a >= cave_radius - rim_shelf_width)
+            {
+              return open_end_depth; // rim shelf, flat
+            }
+          return open_end_depth + (floor_center_depth - open_end_depth)
+                 * ((cave_radius - rim_shelf_width - a) / (cave_radius - rim_shelf_width));
+        };
+
+      auto ceilingValue = [&] (double a) -> double
+        {
+          if (a >= max_req)
+            {
+              return 0.0;
+            }
+          if (a >= cave_radius)
+            {
+              return ceiling_rim_depth + (0.0 - ceiling_rim_depth)
+                     * (a - cave_radius) / (max_req - cave_radius);
+            }
+          if (a >= cave_radius - rim_shelf_width)
+            {
+              return ceiling_rim_depth; // flat
+            }
+          return ceiling_rim_depth + (ceiling_center_depth - ceiling_rim_depth)
+                 * ((cave_radius - rim_shelf_width - a) / (cave_radius - rim_shelf_width));
+        };
+
+      // Single radial bathymetry line (depth >= 0) at all-coordinates / all-bearings.
+      std::ostringstream bathyOss;
+      bathyOss << (n_steps + 1);
+      for (int i = 0; i <= n_steps; ++i)
+        {
+          double r = -max_req + (2.0 * max_req / n_steps) * i;
+          bathyOss << "|" << r << "|" << bathyValue (std::fabs (r));
+        }
+      wossHelper->SetCustomBathymetry (bathyOss.str (), txCoordZ, all_bearings);
+      // Single value-based radial altimetry (ceiling) line at the same keys.
+      std::ostringstream altimOss;
+      altimOss << (n_steps + 1);
+      for (int i = 0; i <= n_steps; ++i)
+        {
+          double r = -max_req + (2.0 * max_req / n_steps) * i;
+          altimOss << "|" << r << "|" << ceilingValue (std::fabs (r));
+        }
+      wossHelper->SetCustomAltimetryVal (altimOss.str (), txCoordZ, all_bearings);
+
+      // Inside-cave SSP stored as a range line over [ssp_inside_range, cave_radius]
+      // so that the nearest-range selection boundary sits at
+      // midpoint(cave_radius, ssp_outside_range) and the cave interior is fully
+      // covered by the inside profile.
+      for (int i = 0; i < ssp_inside_samples; ++i)
+        {
+          double r = ssp_inside_range
+                     + (cave_radius - ssp_inside_range) * i / (ssp_inside_samples - 1);
+          wossHelper->SetCustomSsp (ssp_inside_string, txCoordZ, all_bearings, r);
+        }
+      // Outside-cave SSP, a quarter of the way from the rim to the maximum range.
+      wossHelper->SetCustomSsp (ssp_outside_string, txCoordZ, all_bearings, ssp_outside_range);
+
+      // Per-range radial sediment, both layers: hard bottom inside the cave,
+      // clay bottom + air top outside the cave.
+      for (int i = 0; i <= n_steps; ++i)
+        {
+          double r = -max_req + (2.0 * max_req / n_steps) * i;
+          if (std::fabs (r) <= cave_radius)
+            {
+              wossHelper->SetCustomSediment (woss::SedimentHardBottom (), txCoordZ,
+                                             all_bearings, r, woss::SedimentReqType::SEDIMENT_REQ_TYPE_BOTTOM);
+              wossHelper->SetCustomSediment (woss::SedimentHardBottom (), txCoordZ,
+                                             all_bearings, r, woss::SedimentReqType::SEDIMENT_REQ_TYPE_TOP);
+            }
+          else
+            {
+              wossHelper->SetCustomSediment (woss::SedimentClay (), txCoordZ,
+                                             all_bearings, r, woss::SedimentReqType::SEDIMENT_REQ_TYPE_BOTTOM);
+              wossHelper->SetCustomSediment (woss::SedimentAir (), txCoordZ,
+                                             all_bearings, r, woss::SedimentReqType::SEDIMENT_REQ_TYPE_TOP);
+            }
+        }
     }
 
 }
@@ -314,6 +469,7 @@ main (int argc, char *argv[])
   cmd.AddValue ("UseMultithread", "flag to set the WOSS multithread option", exp.m_useMultithread);
   cmd.AddValue ("UseThreadPool", "flag to set the WOSS multithread Thread pool option", exp.m_useThreadPool);
   cmd.AddValue ("UseTimeEvolution", "flag to set the WOSS time evolution option", exp.m_useTimeEvolution);
+  cmd.AddValue ("BellhopModel", "Bellhop model: 0 = 2D, 1 = 3D (default), 2 = N2D", exp.m_bellhopModel);
   cmd.AddValue ("NumberNodes", "Number of nodes", exp.m_numNodes);
   cmd.AddValue ("PktSize", "Packet size in bytes", exp.m_pktSize);
   cmd.AddValue ("SimTime", "Simulation time per trial", exp.m_simTime);

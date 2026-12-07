@@ -41,6 +41,9 @@
 #include "ns3/integer.h"
 #include "ns3/string.h"
 
+#include <sstream>
+#include <cmath>
+
 using namespace ns3;
 
 /**
@@ -425,6 +428,224 @@ WossTest::DoRun (void)
 }
 
 
+/**
+ * \ingroup woss
+ * \file
+ * \brief Minimal 3D-mode test: configures WossHelper in BELLHOP_3D mode with
+ * the circle-symmetric bathymetry rule and verifies one no-collision packet
+ * exchange end-to-end through bellhop3d.exe.
+ */
+class Woss3DTest : public TestCase
+{
+public:
+  Woss3DTest ();
+
+  virtual void DoRun (void);
+private:
+  Ptr<UanNetDevice> CreateNode (Vector pos, Ptr<UanChannel> chan);
+
+  void InitWossHelper (Ptr<WossPropModel> wossProp);
+
+  bool RxPacket (Ptr<NetDevice> dev, Ptr<const Packet> pkt, uint16_t mode, const Address &sender);
+  void SendOnePacket (Ptr<UanNetDevice> dev, uint32_t mode);
+
+  ObjectFactory m_phyFac;
+  uint32_t m_bytesRx;
+  Ptr<WossHelper> m_wossHelper;
+  woss::CoordZ m_sinkCoord;
+};
+
+
+Woss3DTest::Woss3DTest ()
+  : TestCase ("WOSS-3D"),
+    m_bytesRx (0),
+    m_sinkCoord (42.59, 10.125, 70.0)
+{
+}
+
+void
+Woss3DTest::InitWossHelper (Ptr<WossPropModel> wossProp)
+{
+  m_wossHelper->SetAttribute ("ResDbUseBinary", BooleanValue (false));
+  m_wossHelper->SetAttribute ("ResDbUseTimeArr", BooleanValue (true));
+  m_wossHelper->SetAttribute ("ResDbFilePath", StringValue ("./woss-3d-test-output/res-db/"));
+  m_wossHelper->SetAttribute ("WossCleanWorkDir", BooleanValue (false));
+  m_wossHelper->SetAttribute ("WossWorkDirPath", StringValue ("./woss-3d-test-output/work-dir/"));
+  m_wossHelper->SetAttribute ("WossSimTime", StringValue ("1|10|2012|0|1|1|1|10|2012|0|1|1"));
+  m_wossHelper->SetAttribute ("WossManagerTimeEvoActive", BooleanValue (false));
+  m_wossHelper->SetAttribute ("WossManagerTotalThreads", IntegerValue (4));
+  m_wossHelper->SetAttribute ("WossManagerUseMultithread", BooleanValue (false));
+  m_wossHelper->SetAttribute ("WossManagerUseThreadPool", BooleanValue (true));
+
+  // 3D configuration (cave-scenario values from woss-bellhop-test.cpp doConfig)
+  m_wossHelper->SetAttribute ("WossBellhopModel", IntegerValue (1)); // BELLHOP_3D
+  m_wossHelper->SetAttribute ("WossMinThetaRx3D", DoubleValue (-2.0));
+  m_wossHelper->SetAttribute ("WossMaxThetaRx3D", DoubleValue (2.0));
+  m_wossHelper->SetAttribute ("WossThetaStepsRx3D", IntegerValue (3));
+  m_wossHelper->SetAttribute ("WossMinBetaTx3D", DoubleValue (-2.0));
+  m_wossHelper->SetAttribute ("WossMaxBetaTx3D", DoubleValue (2.0));
+  m_wossHelper->SetAttribute ("WossBetaStepsTx3D", IntegerValue (3));
+  m_wossHelper->SetAttribute ("WossBoxX3D", DoubleValue (-1.0));   // automatic
+  m_wossHelper->SetAttribute ("WossBoxY3D", DoubleValue (-1.0));   // automatic
+  m_wossHelper->SetAttribute ("WossYRange3D", DoubleValue (-1.0)); // automatic
+  m_wossHelper->SetAttribute ("WossYSteps3D", IntegerValue (15));
+  // All Bellhop writer parameters required by the 3D pipeline (this test is
+  // always 3D, so the 3D codes are used): 'R' bathymetry method and 'RL'
+  // altimetry type, otherwise BellhopWoss exits(1) in 3D mode.
+  m_wossHelper->SetAttribute ("WossBellhopMode", StringValue ("A"));
+  m_wossHelper->SetAttribute ("WossBellhopBathyType", StringValue ("LL"));
+  m_wossHelper->SetAttribute ("WossBathyWriteMethod", StringValue ("R"));
+  m_wossHelper->SetAttribute ("WossBellhopAltimType", StringValue ("RL"));
+
+  m_wossHelper->Initialize (wossProp);
+  // Circle-symmetric bathymetry (same rule and constants as the example):
+  // radial line depth = f(|r|), all-coordinates key, all-bearings sentinel.
+  const double all_bearings = -190.0; // CCBathymetry::DB_CDATA_ALL_MEDIUM_KEYS
+  const int n_steps = 61;
+  const double max_req = 3000.0;
+  const double cave_radius = 450.0;
+  const double rim_shelf_width = 5.0;
+  const double open_start_depth = 300.0;
+  const double open_end_depth = 50.0;
+  const double floor_center_depth = 100.0;
+
+  std::ostringstream bathyOss;
+  bathyOss << (n_steps + 1);
+  for (int i = 0; i <= n_steps; ++i)
+    {
+      double r = -max_req + (2.0 * max_req / n_steps) * i;
+      double a = std::fabs (r);
+      double depth;
+      if (a >= max_req)
+        {
+          depth = open_start_depth;
+        }
+      else if (a >= cave_radius)
+        {
+          depth = open_end_depth + (open_start_depth - open_end_depth)
+                  * (a - cave_radius) / (max_req - cave_radius);
+        }
+      else if (a >= cave_radius - rim_shelf_width)
+        {
+          depth = open_end_depth;
+        }
+      else
+        {
+          depth = open_end_depth + (floor_center_depth - open_end_depth)
+                  * ((cave_radius - rim_shelf_width - a) / (cave_radius - rim_shelf_width));
+        }
+      bathyOss << "|" << r << "|" << depth;
+    }
+  m_wossHelper->SetCustomBathymetry (bathyOss.str (), WOSS_HELPER_ALL_COORDS (Bathymetry), all_bearings);
+  m_wossHelper->SetCustomSediment ("TestSediment|1560.0|200.0|1.5|0.9|0.8|300.0");
+  m_wossHelper->SetCustomSsp ("12|0|1508.42|10|1508.02|20|1507.71|30|1507.53|50|1507.03|75|1507.56|100|1508.08|125|1508.49|150|1508.91|200|1509.75|250|1510.58|300|1511.42");
+
+  // API round-trip assertions (SPEC §8 tests 8 and 9): custom-altimetry value
+  // set/get/erase and sediment layer selection. EXPLICIT keys are used for the
+  // altimetry round-trip (TASKS AMENDMENT 2): with the helper default keys the
+  // get resolves to the largest stored range and the exact-key erase removes
+  // nothing, so the keys mirror tests/woss-unit-test.cpp:3562-3587. Every stored
+  // range is erased afterwards so the 3D run proceeds WITHOUT altimetry.
+  NS_TEST_ASSERT_MSG_EQ (m_wossHelper->SetCustomAltimetryVal ("3|100.0|5.0|200.0|6.0|300.0|7.0"), true, "SetCustomAltimetryVal (string) should succeed");
+  NS_TEST_ASSERT_MSG_EQ (m_wossHelper->GetCustomAltimetryVal (WOSS_HELPER_ALL_COORDS (AltimetryVal), -190.0, 100.0), 5.0, "GetCustomAltimetryVal should return the value stored at range 100.0 (Bathymetry is a double typedef)");
+  m_wossHelper->EraseCustomAltimetryVal (WOSS_HELPER_ALL_COORDS (AltimetryVal), -190.0, 100.0);
+  NS_TEST_ASSERT_MSG_EQ (m_wossHelper->GetCustomAltimetryVal (WOSS_HELPER_ALL_COORDS (AltimetryVal), -190.0, 100.0), 6.0, "GetCustomAltimetryVal should resolve to the next stored range (200.0 -> 6.0) after erasing range 100.0");
+  m_wossHelper->EraseCustomAltimetryVal (WOSS_HELPER_ALL_COORDS (AltimetryVal), -190.0, 200.0);
+  m_wossHelper->EraseCustomAltimetryVal (WOSS_HELPER_ALL_COORDS (AltimetryVal), -190.0, 300.0);
+
+  NS_TEST_ASSERT_MSG_EQ (m_wossHelper->SetCustomSediment ("TestSediment|1560.0|200.0|1.5|0.9|0.8|300.0",
+                       WOSS_HELPER_ALL_COORDS (Sediment), WOSS_HELPER_ALL_BEARINGS (Sediment),
+                       WOSS_HELPER_ALL_RANGES (Sediment), woss::SedimentReqType::SEDIMENT_REQ_TYPE_TOP),
+                       true, "SetCustomSediment (top layer) should succeed");
+  NS_TEST_ASSERT_MSG_NE (m_wossHelper->GetCustomSediment (WOSS_HELPER_ALL_COORDS (Sediment),
+                       WOSS_HELPER_ALL_BEARINGS (Sediment), WOSS_HELPER_ALL_RANGES (Sediment),
+                       woss::SedimentReqType::SEDIMENT_REQ_TYPE_TOP), nullptr, "GetCustomSediment (top layer) should return non-null");
+}
+
+bool
+Woss3DTest::RxPacket (Ptr<NetDevice> dev, Ptr<const Packet> pkt, uint16_t mode, const Address &sender)
+{
+  m_bytesRx += pkt->GetSize ();
+  return true;
+}
+
+void
+Woss3DTest::SendOnePacket (Ptr<UanNetDevice> dev, uint32_t mode)
+{
+  Ptr<Packet> pkt = Create<Packet> (17);
+  dev->Send (pkt, dev->GetBroadcast (), mode);
+}
+
+Ptr<UanNetDevice>
+Woss3DTest::CreateNode (Vector pos, Ptr<UanChannel> chan)
+{
+  Ptr<UanPhy> phy = m_phyFac.Create<UanPhy> ();
+  phy->SetTxPowerDb (150);
+  phy->SetRxThresholdDb (0);
+  Ptr<Node> node = CreateObject<Node> ();
+  Ptr<UanNetDevice> dev = CreateObject<UanNetDevice> ();
+  Ptr<UanMacAloha> mac = CreateObject<UanMacAloha> ();
+  Ptr<ConstantPositionMobilityModel> mobility = CreateObject<ConstantPositionMobilityModel> ();
+
+  Ptr<UanTransducerHd> trans = CreateObject<UanTransducerHd> ();
+
+  mobility->SetPosition (pos);
+  node->AggregateObject (mobility);
+  mac->SetAddress (Mac8Address::Allocate ());
+
+  dev->SetPhy (phy);
+  dev->SetMac (mac);
+  dev->SetChannel (chan);
+  dev->SetTransducer (trans);
+  node->AddDevice (dev);
+
+  return dev;
+}
+
+void
+Woss3DTest::DoRun (void)
+{
+  UanModesList mList;
+  UanTxMode mode = UanTxModeFactory::CreateMode (UanTxMode::PSK, 200, 200, 22000, 4000, 4, "Test Mode");
+  mList.AppendMode (UanTxMode (mode));
+  Ptr<UanPhyPerGenDefault> perDef = CreateObject<UanPhyPerGenDefault> ();
+  Ptr<UanPhyCalcSinrDefault> sinrDef = CreateObject<UanPhyCalcSinrDefault> ();
+  m_phyFac.SetTypeId ("ns3::UanPhyGen");
+  m_phyFac.Set ("PerModel", PointerValue (perDef));
+  m_phyFac.Set ("SinrModel", PointerValue (sinrDef));
+  m_phyFac.Set ("SupportedModes", UanModesListValue (mList));
+
+  Ptr<WossPropModel> wossProp = CreateObject<WossPropModel> ();
+  m_wossHelper = CreateObject<WossHelper> ();
+  InitWossHelper (wossProp);
+
+  // Per-location 3D method checks (SPEC §8 test 7): the all-locations call must
+  // succeed, the single-sided call must log the error and return false.
+  NS_ASSERT_MSG (m_wossHelper->SetMinThetaRx3D (-2.0) == true, "all-locations SetMinThetaRx3D should succeed");
+  Ptr<MobilityModel> checkMob = CreateObject<ConstantPositionMobilityModel> ();
+  NS_ASSERT_MSG (m_wossHelper->SetMinThetaRx3D (-2.0, checkMob, nullptr) == false, "single-sided SetMinThetaRx3D should fail");
+  m_wossHelper->EraseMinThetaRx3D ();
+
+  Ptr<WossChannel> channel = CreateObject<WossChannel> ();
+  channel->SetAttribute ("PropagationModel", PointerValue (wossProp));
+  channel->SetAttribute ("ChannelEqSnrThresholdDb", DoubleValue (-100.0));
+
+  Ptr<UanNetDevice> dev0 = CreateNode (CreateVectorFromCoordZ (woss::CoordZ (woss::Coord::getCoordFromBearing (m_sinkCoord, M_PI / 2.0, 50), 70.0)), channel);
+  Ptr<UanNetDevice> dev1 = CreateNode (CreateVectorFromCoordZ (m_sinkCoord), channel);
+
+  dev0->SetReceiveCallback (MakeCallback (&Woss3DTest::RxPacket, this));
+
+  Simulator::Schedule (Seconds (1.0), &Woss3DTest::SendOnePacket, this, dev1, 0);
+
+  m_bytesRx = 0;
+  Simulator::Stop (Seconds (20.0));
+  Simulator::Run ();
+  Simulator::Destroy ();
+
+  NS_TEST_ASSERT_MSG_EQ (m_bytesRx, 17, "Should have received 17 bytes from one packet in 3D mode");
+}
+
+
 class WossTestSuite : public TestSuite
 {
 public:
@@ -435,6 +656,7 @@ WossTestSuite::WossTestSuite ()
   :  TestSuite ("devices-woss", Type::UNIT)
 {
   AddTestCase (new WossTest, Duration::QUICK);
+  AddTestCase (new Woss3DTest, Duration::QUICK);
 }
 
 static WossTestSuite g_uanWossTestSuite;

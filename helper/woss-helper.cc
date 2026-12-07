@@ -32,7 +32,7 @@
 #define WH_DEBUG_DEFAULT false
 #define WH_TIME_EVOLUTION_DEFAULT (-1.0)
 #define WH_STRING_DEFAULT ""
-#define WH_TOTAL_RUNS_DEFAULT (5)
+#define WH_TOTAL_RUNS_DEFAULT (2)
 #define WH_FREQUENCY_STEP_DEFAULT (0.0)
 #define WH_TOTAL_RANGE_STEPS_DEFAULT (3000.0)
 #define WH_TX_MIN_DEPTH_OFFSET_DEFAULT (0.0)
@@ -66,6 +66,23 @@
 #define WH_BELLHOP_SHD_SYNTAX_MAX (1)
 #define WH_BOX_DEPTH (-3000.0)
 #define WH_BOX_RANGE (-3000.0)
+#define WH_BELLHOP_MODEL_DEFAULT (0)
+#define WH_BELLHOP_MODEL_MIN (0)
+#define WH_BELLHOP_MODEL_MAX (2)
+#define WH_BELLHOP_MIN_THETA_RX_3D (-10.0)
+#define WH_BELLHOP_MAX_THETA_RX_3D (10.0)
+#define WH_BELLHOP_THETA_STEPS_RX_3D (3)
+#define WH_BELLHOP_MIN_BETA_TX_3D (-10.0)
+#define WH_BELLHOP_MAX_BETA_TX_3D (10.0)
+#define WH_BELLHOP_BETA_STEPS_TX_3D (3)
+#define WH_BELLHOP_BOX_X_3D (-1.0)
+#define WH_BELLHOP_BOX_Y_3D (-1.0)
+#define WH_BELLHOP_BOX_Y_RANGE_3D (-1.0)
+#define WH_BELLHOP_BOX_Y_STEPS_3D (15)
+#define WH_TX_MIN_X_OFFSET_DEFAULT (0.0)
+#define WH_TX_MIN_Y_OFFSET_DEFAULT (0.0)
+#define WH_TX_MAX_X_OFFSET_DEFAULT (0.0)
+#define WH_TX_MAX_Y_OFFSET_DEFAULT (0.0)
 #define WH_GEBCO_FORMAT_DEFAULT (3)
 #define WH_GEBCO_FORMAT_MIN (0)
 #define WH_GEBCO_FORMAT_MAX (4)
@@ -184,7 +201,7 @@ WossHelper::WossHelper ()
     m_pressureProto (std::make_unique<woss::Pressure> ()),
     m_timeArrProto (std::make_unique<woss::TimeArr> ()),
     m_transducerProto (std::make_unique<woss::Transducer> ()),
-    m_altimBretProto (std::make_unique<woss::AltimBretschneider> ()),
+    m_altimetryProto (std::make_unique<woss::Altimetry> ()),
     m_locationProto (std::make_unique<WossLocation> ()),
     m_wossRandomGenStream (0),
     m_randomGenProto (std::make_unique<WossRandomGenerator> ()),
@@ -259,6 +276,21 @@ WossHelper::WossHelper ()
     m_bellhopAltimType (WH_ALTIMETRY_TYPE_DEFAULT),
     m_bellhopArrSyntax (WH_BELLHOP_ARR_SYNTAX_DEFAULT),
     m_bellhopShdSyntax (WH_BELLHOP_SHD_SYNTAX_DEFAULT),
+    m_bellhopModel (WH_BELLHOP_MODEL_DEFAULT),
+    m_minThetaRx3D (WH_BELLHOP_MIN_THETA_RX_3D),
+    m_maxThetaRx3D (WH_BELLHOP_MAX_THETA_RX_3D),
+    m_thetaStepsRx3D (WH_BELLHOP_THETA_STEPS_RX_3D),
+    m_minBetaTx3D (WH_BELLHOP_MIN_BETA_TX_3D),
+    m_maxBetaTx3D (WH_BELLHOP_MAX_BETA_TX_3D),
+    m_betaStepsTx3D (WH_BELLHOP_BETA_STEPS_TX_3D),
+    m_boxX3D (WH_BELLHOP_BOX_X_3D),
+    m_boxY3D (WH_BELLHOP_BOX_Y_3D),
+    m_yRange3D (WH_BELLHOP_BOX_Y_RANGE_3D),
+    m_ySteps3D (WH_BELLHOP_BOX_Y_STEPS_3D),
+    m_txMinXOffset (WH_TX_MIN_X_OFFSET_DEFAULT),
+    m_txMinYOffset (WH_TX_MIN_Y_OFFSET_DEFAULT),
+    m_txMaxXOffset (WH_TX_MAX_X_OFFSET_DEFAULT),
+    m_txMaxYOffset (WH_TX_MAX_Y_OFFSET_DEFAULT),
     m_simTime (),
     m_bellhopCreator (std::make_shared<woss::BellhopCreator> ()),
     m_boxDepth (WH_BOX_DEPTH),
@@ -280,7 +312,7 @@ WossHelper::WossHelper ()
   m_defHandler.setSSP (std::move (m_sspProto));
   m_defHandler.setSediment (std::move (m_sedimentProto));
   m_defHandler.setTransducer (std::move (m_transducerProto));
-  m_defHandler.setAltimetry (std::move (m_altimBretProto));
+  m_defHandler.setAltimetry (std::move (m_altimetryProto));
   m_defHandler.setPressure (std::move (m_pressureProto));
   m_defHandler.setTimeArr (std::move (m_timeArrProto));
   m_defHandler.setLocation (std::move (m_locationProto));
@@ -428,6 +460,10 @@ WossHelper::Initialize (Ptr<WossPropModel> wossPropModel)
   m_bellhopCreator->setTotalRangeSteps (m_totalRangeSteps);
   m_bellhopCreator->setTxMinDepthOffset (m_txMinDepthOffset);
   m_bellhopCreator->setTxMaxDepthOffset (m_txMaxDepthOffset);
+  m_bellhopCreator->setTxMinXOffset (m_txMinXOffset);
+  m_bellhopCreator->setTxMaxXOffset (m_txMaxXOffset);
+  m_bellhopCreator->setTxMinYOffset (m_txMinYOffset);
+  m_bellhopCreator->setTxMaxYOffset (m_txMaxYOffset);
   m_bellhopCreator->setTotalTransmitters (m_totalTransmitters);
   m_bellhopCreator->setRxTotalDepths (m_totalRxDepths);
   m_bellhopCreator->setRxMinDepthOffset (m_rxMinDepthOffset);
@@ -450,6 +486,17 @@ WossHelper::Initialize (Ptr<WossPropModel> wossPropModel)
   m_bellhopCreator->setSimTime (m_simTime);
   m_bellhopCreator->setBellhopArrSyntax ((woss::BellhopArrSyntax)m_bellhopArrSyntax);
   m_bellhopCreator->setBellhopShdSyntax ((woss::BellhopShdSyntax)m_bellhopShdSyntax);
+  m_bellhopCreator->setBellhopModel ((woss::BellhopModel)m_bellhopModel);
+  m_bellhopCreator->setMinThetaRx3D (m_minThetaRx3D);
+  m_bellhopCreator->setMaxThetaRx3D (m_maxThetaRx3D);
+  m_bellhopCreator->setThetaStepsRx3D (m_thetaStepsRx3D);
+  m_bellhopCreator->setMinBetaTx3D (m_minBetaTx3D);
+  m_bellhopCreator->setMaxBetaTx3D (m_maxBetaTx3D);
+  m_bellhopCreator->setBetaStepsTx3D (m_betaStepsTx3D);
+  m_bellhopCreator->setBoxX3D (m_boxX3D);
+  m_bellhopCreator->setBoxY3D (m_boxY3D);
+  m_bellhopCreator->setYRange3D (m_yRange3D);
+  m_bellhopCreator->setYSteps3D (m_ySteps3D);
   m_bellhopCreator->setBoxDepth(m_boxDepth);
   m_bellhopCreator->setBoxRange(m_boxRange);
   m_wossController->setWossCreator (m_bellhopCreator);
@@ -659,6 +706,466 @@ WossHelper::EraseAngles ( Ptr<MobilityModel> tx, Ptr<MobilityModel> rx )
 }
 
 bool
+WossHelper::SetMinThetaRx3D (double value, Ptr<MobilityModel> tx, Ptr<MobilityModel> rx)
+{
+  CheckInitialized ();
+
+  if (tx == nullptr && rx == nullptr)
+    {
+      m_bellhopCreator->setMinThetaRx3D (value);
+      return true;
+    }
+
+  if (tx == nullptr || rx == nullptr)
+    {
+      NS_LOG_ERROR ("SetMinThetaRx3D: either both tx and rx or neither must be provided");
+      return false;
+    }
+
+  m_bellhopCreator->setMinThetaRx3D (value,
+                                     CreateCoordZFromVector (tx->GetPosition ()),
+                                     CreateCoordZFromVector (rx->GetPosition ()));
+  return true;
+}
+
+
+void
+WossHelper::EraseMinThetaRx3D (Ptr<MobilityModel> tx, Ptr<MobilityModel> rx)
+{
+  CheckInitialized ();
+
+  if (tx == nullptr && rx == nullptr)
+    {
+      m_bellhopCreator->eraseMinThetaRx3D ();
+      return;
+    }
+
+  if (tx == nullptr || rx == nullptr)
+    {
+      NS_LOG_ERROR ("EraseMinThetaRx3D: either both tx and rx or neither must be provided");
+      return;
+    }
+
+  m_bellhopCreator->eraseMinThetaRx3D (CreateCoordZFromVector (tx->GetPosition ()),
+                                       CreateCoordZFromVector (rx->GetPosition ()));
+}
+
+
+bool
+WossHelper::SetMaxThetaRx3D (double value, Ptr<MobilityModel> tx, Ptr<MobilityModel> rx)
+{
+  CheckInitialized ();
+
+  if (tx == nullptr && rx == nullptr)
+    {
+      m_bellhopCreator->setMaxThetaRx3D (value);
+      return true;
+    }
+
+  if (tx == nullptr || rx == nullptr)
+    {
+      NS_LOG_ERROR ("SetMaxThetaRx3D: either both tx and rx or neither must be provided");
+      return false;
+    }
+
+  m_bellhopCreator->setMaxThetaRx3D (value,
+                                     CreateCoordZFromVector (tx->GetPosition ()),
+                                     CreateCoordZFromVector (rx->GetPosition ()));
+  return true;
+}
+
+
+void
+WossHelper::EraseMaxThetaRx3D (Ptr<MobilityModel> tx, Ptr<MobilityModel> rx)
+{
+  CheckInitialized ();
+
+  if (tx == nullptr && rx == nullptr)
+    {
+      m_bellhopCreator->eraseMaxThetaRx3D ();
+      return;
+    }
+
+  if (tx == nullptr || rx == nullptr)
+    {
+      NS_LOG_ERROR ("EraseMaxThetaRx3D: either both tx and rx or neither must be provided");
+      return;
+    }
+
+  m_bellhopCreator->eraseMaxThetaRx3D (CreateCoordZFromVector (tx->GetPosition ()),
+                                       CreateCoordZFromVector (rx->GetPosition ()));
+}
+
+
+bool
+WossHelper::SetThetaStepsRx3D (int value, Ptr<MobilityModel> tx, Ptr<MobilityModel> rx)
+{
+  CheckInitialized ();
+
+  if (tx == nullptr && rx == nullptr)
+    {
+      m_bellhopCreator->setThetaStepsRx3D (value);
+      return true;
+    }
+
+  if (tx == nullptr || rx == nullptr)
+    {
+      NS_LOG_ERROR ("SetThetaStepsRx3D: either both tx and rx or neither must be provided");
+      return false;
+    }
+
+  m_bellhopCreator->setThetaStepsRx3D (value,
+                                       CreateCoordZFromVector (tx->GetPosition ()),
+                                       CreateCoordZFromVector (rx->GetPosition ()));
+  return true;
+}
+
+
+void
+WossHelper::EraseThetaStepsRx3D (Ptr<MobilityModel> tx, Ptr<MobilityModel> rx)
+{
+  CheckInitialized ();
+
+  if (tx == nullptr && rx == nullptr)
+    {
+      m_bellhopCreator->eraseThetaStepsRx3D ();
+      return;
+    }
+
+  if (tx == nullptr || rx == nullptr)
+    {
+      NS_LOG_ERROR ("EraseThetaStepsRx3D: either both tx and rx or neither must be provided");
+      return;
+    }
+
+  m_bellhopCreator->eraseThetaStepsRx3D (CreateCoordZFromVector (tx->GetPosition ()),
+                                         CreateCoordZFromVector (rx->GetPosition ()));
+}
+
+
+bool
+WossHelper::SetMinBetaTx3D (double value, Ptr<MobilityModel> tx, Ptr<MobilityModel> rx)
+{
+  CheckInitialized ();
+
+  if (tx == nullptr && rx == nullptr)
+    {
+      m_bellhopCreator->setMinBetaTx3D (value);
+      return true;
+    }
+
+  if (tx == nullptr || rx == nullptr)
+    {
+      NS_LOG_ERROR ("SetMinBetaTx3D: either both tx and rx or neither must be provided");
+      return false;
+    }
+
+  m_bellhopCreator->setMinBetaTx3D (value,
+                                    CreateCoordZFromVector (tx->GetPosition ()),
+                                    CreateCoordZFromVector (rx->GetPosition ()));
+  return true;
+}
+
+
+void
+WossHelper::EraseMinBetaTx3D (Ptr<MobilityModel> tx, Ptr<MobilityModel> rx)
+{
+  CheckInitialized ();
+
+  if (tx == nullptr && rx == nullptr)
+    {
+      m_bellhopCreator->eraseMinBetaTx3D ();
+      return;
+    }
+
+  if (tx == nullptr || rx == nullptr)
+    {
+      NS_LOG_ERROR ("EraseMinBetaTx3D: either both tx and rx or neither must be provided");
+      return;
+    }
+
+  m_bellhopCreator->eraseMinBetaTx3D (CreateCoordZFromVector (tx->GetPosition ()),
+                                      CreateCoordZFromVector (rx->GetPosition ()));
+}
+
+
+bool
+WossHelper::SetMaxBetaTx3D (double value, Ptr<MobilityModel> tx, Ptr<MobilityModel> rx)
+{
+  CheckInitialized ();
+
+  if (tx == nullptr && rx == nullptr)
+    {
+      m_bellhopCreator->setMaxBetaTx3D (value);
+      return true;
+    }
+
+  if (tx == nullptr || rx == nullptr)
+    {
+      NS_LOG_ERROR ("SetMaxBetaTx3D: either both tx and rx or neither must be provided");
+      return false;
+    }
+
+  m_bellhopCreator->setMaxBetaTx3D (value,
+                                    CreateCoordZFromVector (tx->GetPosition ()),
+                                    CreateCoordZFromVector (rx->GetPosition ()));
+  return true;
+}
+
+
+void
+WossHelper::EraseMaxBetaTx3D (Ptr<MobilityModel> tx, Ptr<MobilityModel> rx)
+{
+  CheckInitialized ();
+
+  if (tx == nullptr && rx == nullptr)
+    {
+      m_bellhopCreator->eraseMaxBetaTx3D ();
+      return;
+    }
+
+  if (tx == nullptr || rx == nullptr)
+    {
+      NS_LOG_ERROR ("EraseMaxBetaTx3D: either both tx and rx or neither must be provided");
+      return;
+    }
+
+  m_bellhopCreator->eraseMaxBetaTx3D (CreateCoordZFromVector (tx->GetPosition ()),
+                                      CreateCoordZFromVector (rx->GetPosition ()));
+}
+
+
+bool
+WossHelper::SetBetaStepsTx3D (int value, Ptr<MobilityModel> tx, Ptr<MobilityModel> rx)
+{
+  CheckInitialized ();
+
+  if (tx == nullptr && rx == nullptr)
+    {
+      m_bellhopCreator->setBetaStepsTx3D (value);
+      return true;
+    }
+
+  if (tx == nullptr || rx == nullptr)
+    {
+      NS_LOG_ERROR ("SetBetaStepsTx3D: either both tx and rx or neither must be provided");
+      return false;
+    }
+
+  m_bellhopCreator->setBetaStepsTx3D (value,
+                                      CreateCoordZFromVector (tx->GetPosition ()),
+                                      CreateCoordZFromVector (rx->GetPosition ()));
+  return true;
+}
+
+
+void
+WossHelper::EraseBetaStepsTx3D (Ptr<MobilityModel> tx, Ptr<MobilityModel> rx)
+{
+  CheckInitialized ();
+
+  if (tx == nullptr && rx == nullptr)
+    {
+      m_bellhopCreator->eraseBetaStepsTx3D ();
+      return;
+    }
+
+  if (tx == nullptr || rx == nullptr)
+    {
+      NS_LOG_ERROR ("EraseBetaStepsTx3D: either both tx and rx or neither must be provided");
+      return;
+    }
+
+  m_bellhopCreator->eraseBetaStepsTx3D (CreateCoordZFromVector (tx->GetPosition ()),
+                                        CreateCoordZFromVector (rx->GetPosition ()));
+}
+
+
+bool
+WossHelper::SetBoxX3D (double value, Ptr<MobilityModel> tx, Ptr<MobilityModel> rx)
+{
+  CheckInitialized ();
+
+  if (tx == nullptr && rx == nullptr)
+    {
+      m_bellhopCreator->setBoxX3D (value);
+      return true;
+    }
+
+  if (tx == nullptr || rx == nullptr)
+    {
+      NS_LOG_ERROR ("SetBoxX3D: either both tx and rx or neither must be provided");
+      return false;
+    }
+
+  m_bellhopCreator->setBoxX3D (value,
+                               CreateCoordZFromVector (tx->GetPosition ()),
+                               CreateCoordZFromVector (rx->GetPosition ()));
+  return true;
+}
+
+
+void
+WossHelper::EraseBoxX3D (Ptr<MobilityModel> tx, Ptr<MobilityModel> rx)
+{
+  CheckInitialized ();
+
+  if (tx == nullptr && rx == nullptr)
+    {
+      m_bellhopCreator->eraseBoxX3D ();
+      return;
+    }
+
+  if (tx == nullptr || rx == nullptr)
+    {
+      NS_LOG_ERROR ("EraseBoxX3D: either both tx and rx or neither must be provided");
+      return;
+    }
+
+  m_bellhopCreator->eraseBoxX3D (CreateCoordZFromVector (tx->GetPosition ()),
+                                 CreateCoordZFromVector (rx->GetPosition ()));
+}
+
+
+bool
+WossHelper::SetBoxY3D (double value, Ptr<MobilityModel> tx, Ptr<MobilityModel> rx)
+{
+  CheckInitialized ();
+
+  if (tx == nullptr && rx == nullptr)
+    {
+      m_bellhopCreator->setBoxY3D (value);
+      return true;
+    }
+
+  if (tx == nullptr || rx == nullptr)
+    {
+      NS_LOG_ERROR ("SetBoxY3D: either both tx and rx or neither must be provided");
+      return false;
+    }
+
+  m_bellhopCreator->setBoxY3D (value,
+                               CreateCoordZFromVector (tx->GetPosition ()),
+                               CreateCoordZFromVector (rx->GetPosition ()));
+  return true;
+}
+
+
+void
+WossHelper::EraseBoxY3D (Ptr<MobilityModel> tx, Ptr<MobilityModel> rx)
+{
+  CheckInitialized ();
+
+  if (tx == nullptr && rx == nullptr)
+    {
+      m_bellhopCreator->eraseBoxY3D ();
+      return;
+    }
+
+  if (tx == nullptr || rx == nullptr)
+    {
+      NS_LOG_ERROR ("EraseBoxY3D: either both tx and rx or neither must be provided");
+      return;
+    }
+
+  m_bellhopCreator->eraseBoxY3D (CreateCoordZFromVector (tx->GetPosition ()),
+                                 CreateCoordZFromVector (rx->GetPosition ()));
+}
+
+
+bool
+WossHelper::SetYRange3D (double value, Ptr<MobilityModel> tx, Ptr<MobilityModel> rx)
+{
+  CheckInitialized ();
+
+  if (tx == nullptr && rx == nullptr)
+    {
+      m_bellhopCreator->setYRange3D (value);
+      return true;
+    }
+
+  if (tx == nullptr || rx == nullptr)
+    {
+      NS_LOG_ERROR ("SetYRange3D: either both tx and rx or neither must be provided");
+      return false;
+    }
+
+  m_bellhopCreator->setYRange3D (value,
+                                 CreateCoordZFromVector (tx->GetPosition ()),
+                                 CreateCoordZFromVector (rx->GetPosition ()));
+  return true;
+}
+
+
+void
+WossHelper::EraseYRange3D (Ptr<MobilityModel> tx, Ptr<MobilityModel> rx)
+{
+  CheckInitialized ();
+
+  if (tx == nullptr && rx == nullptr)
+    {
+      m_bellhopCreator->eraseYRange3D ();
+      return;
+    }
+
+  if (tx == nullptr || rx == nullptr)
+    {
+      NS_LOG_ERROR ("EraseYRange3D: either both tx and rx or neither must be provided");
+      return;
+    }
+
+  m_bellhopCreator->eraseYRange3D (CreateCoordZFromVector (tx->GetPosition ()),
+                                   CreateCoordZFromVector (rx->GetPosition ()));
+}
+
+
+bool
+WossHelper::SetYSteps3D (int value, Ptr<MobilityModel> tx, Ptr<MobilityModel> rx)
+{
+  CheckInitialized ();
+
+  if (tx == nullptr && rx == nullptr)
+    {
+      m_bellhopCreator->setYSteps3D (value);
+      return true;
+    }
+
+  if (tx == nullptr || rx == nullptr)
+    {
+      NS_LOG_ERROR ("SetYSteps3D: either both tx and rx or neither must be provided");
+      return false;
+    }
+
+  m_bellhopCreator->setYSteps3D (value,
+                                 CreateCoordZFromVector (tx->GetPosition ()),
+                                 CreateCoordZFromVector (rx->GetPosition ()));
+  return true;
+}
+
+
+void
+WossHelper::EraseYSteps3D (Ptr<MobilityModel> tx, Ptr<MobilityModel> rx)
+{
+  CheckInitialized ();
+
+  if (tx == nullptr && rx == nullptr)
+    {
+      m_bellhopCreator->eraseYSteps3D ();
+      return;
+    }
+
+  if (tx == nullptr || rx == nullptr)
+    {
+      NS_LOG_ERROR ("EraseYSteps3D: either both tx and rx or neither must be provided");
+      return;
+    }
+
+  m_bellhopCreator->eraseYSteps3D (CreateCoordZFromVector (tx->GetPosition ()),
+                                   CreateCoordZFromVector (rx->GetPosition ()));
+}
+
+
+bool
 WossHelper::ImportTransducerAscii (const std::string &typeName, const std::string &fileName)
 {
   CheckInitialized ();
@@ -853,17 +1360,66 @@ WossHelper::EraseCustomAltimetry (const woss::Coord& txCoord, double bearing, do
 
 
 bool
-WossHelper::SetCustomSediment (const woss::Sediment& sediment, const woss::Coord& txCoord, double bearing,
-                               double range)
+WossHelper::SetCustomAltimetryVal (const woss::Bathymetry& altimetry, const woss::Coord& txCoord, double bearing,
+                                   double range)
 {
   CheckInitialized ();
 
-  return m_wossDbManager->setCustomSediment (sediment, txCoord, bearing, range);
+  return m_wossDbManager->setCustomAltimetryVal (altimetry, txCoord, bearing, range);
 }
 
 
 bool
-WossHelper::SetCustomSediment (const std::string &sedimentString, const woss::Coord& txCoord, double bearing, double range)
+WossHelper::SetCustomAltimetryVal (const std::string& altimLine, const woss::Coord& txCoord, double bearing)
+{
+  CheckInitialized ();
+
+  return m_wossDbManager->setCustomAltimetryVal (altimLine, txCoord, bearing);
+}
+
+
+woss::Bathymetry
+WossHelper::GetCustomAltimetryVal (const woss::Coord& txCoord, double bearing, double range)
+{
+  CheckInitialized ();
+
+  return m_wossDbManager->getCustomAltimetryVal (txCoord, bearing, range);
+}
+
+
+void
+WossHelper::EraseCustomAltimetryVal (const woss::Coord& txCoord, double bearing, double range)
+{
+  CheckInitialized ();
+
+  m_wossDbManager->eraseCustomAltimetryVal (txCoord, bearing, range);
+}
+
+
+bool
+WossHelper::ImportCustomAltimetry (const std::string& altimetryFileName, const woss::Coord& txCoord, double bearing)
+{
+  NS_LOG_FUNCTION (this);
+
+  CheckInitialized ();
+
+  return m_wossDbManager->importCustomAltimetry (altimetryFileName, txCoord, bearing);
+}
+
+
+bool
+WossHelper::SetCustomSediment (const woss::Sediment& sediment, const woss::Coord& txCoord, double bearing,
+                               double range, woss::SedimentReqType req_type)
+{
+  CheckInitialized ();
+
+  return m_wossDbManager->setCustomSediment (sediment, txCoord, bearing, range, req_type);
+}
+
+
+bool
+WossHelper::SetCustomSediment (const std::string &sedimentString, const woss::Coord& txCoord, double bearing, double range,
+                               woss::SedimentReqType req_type)
 {
   NS_LOG_FUNCTION (this);
 
@@ -904,25 +1460,25 @@ WossHelper::SetCustomSediment (const std::string &sedimentString, const woss::Co
 
   woss::Sediment sediment = woss::Sediment ( sedimentType, param[0], param[1], param[2], param[3], param[4]);
 
-  return m_wossDbManager->setCustomSediment (sediment, txCoord, bearing, range);
+  return m_wossDbManager->setCustomSediment (sediment, txCoord, bearing, range, req_type);
 }
 
 
 std::unique_ptr<woss::Sediment>
-WossHelper::GetCustomSediment (const woss::Coord& txCoord, double bearing, double range)
+WossHelper::GetCustomSediment (const woss::Coord& txCoord, double bearing, double range, woss::SedimentReqType req_type)
 {
   CheckInitialized ();
 
-  return m_wossDbManager->getCustomSediment (txCoord, bearing, range);
+  return m_wossDbManager->getCustomSediment (txCoord, bearing, range, req_type);
 }
 
 
 void
-WossHelper::EraseCustomSediment (const woss::Coord& txCoord, double bearing, double range)
+WossHelper::EraseCustomSediment (const woss::Coord& txCoord, double bearing, double range, woss::SedimentReqType req_type)
 {
   CheckInitialized ();
 
-  m_wossDbManager->eraseCustomSediment (txCoord, bearing, range);
+  m_wossDbManager->eraseCustomSediment (txCoord, bearing, range, req_type);
 }
 
 
@@ -1473,6 +2029,81 @@ WossHelper::GetTypeId ()
                    IntegerValue (WH_BELLHOP_SHD_SYNTAX_DEFAULT),
                    MakeIntegerAccessor (&WossHelper::m_bellhopShdSyntax),
                    MakeIntegerChecker<int> (WH_BELLHOP_SHD_SYNTAX_MIN, WH_BELLHOP_SHD_SYNTAX_MAX) )
+    .AddAttribute ("WossBellhopModel",
+                   "Bellhop model to be used: 0 = BELLHOP_2D, 1 = BELLHOP_3D, 2 = BELLHOP_N2D",
+                   IntegerValue (WH_BELLHOP_MODEL_DEFAULT),
+                   MakeIntegerAccessor (&WossHelper::m_bellhopModel),
+                   MakeIntegerChecker<int> (WH_BELLHOP_MODEL_MIN, WH_BELLHOP_MODEL_MAX) )
+    .AddAttribute ("WossMinThetaRx3D",
+                   "the minimum 3D receiver bearing angle [dec degrees]",
+                   DoubleValue (WH_BELLHOP_MIN_THETA_RX_3D),
+                   MakeDoubleAccessor (&WossHelper::m_minThetaRx3D),
+                   MakeDoubleChecker<double> () )
+    .AddAttribute ("WossMaxThetaRx3D",
+                   "the maximum 3D receiver bearing angle [dec degrees]",
+                   DoubleValue (WH_BELLHOP_MAX_THETA_RX_3D),
+                   MakeDoubleAccessor (&WossHelper::m_maxThetaRx3D),
+                   MakeDoubleChecker<double> () )
+    .AddAttribute ("WossThetaStepsRx3D",
+                   "the total 3D receiver bearing angle steps; a positive even value is rounded up to the next odd value",
+                   IntegerValue (WH_BELLHOP_THETA_STEPS_RX_3D),
+                   MakeIntegerAccessor (&WossHelper::m_thetaStepsRx3D),
+                   MakeIntegerChecker<int> () )
+    .AddAttribute ("WossMinBetaTx3D",
+                   "the minimum 3D transmitter take-off angle [dec degrees]",
+                   DoubleValue (WH_BELLHOP_MIN_BETA_TX_3D),
+                   MakeDoubleAccessor (&WossHelper::m_minBetaTx3D),
+                   MakeDoubleChecker<double> () )
+    .AddAttribute ("WossMaxBetaTx3D",
+                   "the maximum 3D transmitter take-off angle [dec degrees]",
+                   DoubleValue (WH_BELLHOP_MAX_BETA_TX_3D),
+                   MakeDoubleAccessor (&WossHelper::m_maxBetaTx3D),
+                   MakeDoubleChecker<double> () )
+    .AddAttribute ("WossBetaStepsTx3D",
+                   "the total 3D transmitter take-off angle steps; a positive even value is rounded up to the next odd value",
+                   IntegerValue (WH_BELLHOP_BETA_STEPS_TX_3D),
+                   MakeIntegerAccessor (&WossHelper::m_betaStepsTx3D),
+                   MakeIntegerChecker<int> () )
+    .AddAttribute ("WossBoxX3D",
+                   "the 3D box x extent [km]; -1.0 means automatic (1.1 * tx-rx great circle distance)",
+                   DoubleValue (WH_BELLHOP_BOX_X_3D),
+                   MakeDoubleAccessor (&WossHelper::m_boxX3D),
+                   MakeDoubleChecker<double> () )
+    .AddAttribute ("WossBoxY3D",
+                   "the 3D box y extent [km]; -1.0 means automatic (y range / 2)",
+                   DoubleValue (WH_BELLHOP_BOX_Y_3D),
+                   MakeDoubleAccessor (&WossHelper::m_boxY3D),
+                   MakeDoubleChecker<double> () )
+    .AddAttribute ("WossYRange3D",
+                   "the 3D environmental data grid y extent [m]; -1.0 means automatic (beam-spread driven)",
+                   DoubleValue (WH_BELLHOP_BOX_Y_RANGE_3D),
+                   MakeDoubleAccessor (&WossHelper::m_yRange3D),
+                   MakeDoubleChecker<double> () )
+    .AddAttribute ("WossYSteps3D",
+                   "the 3D environmental data grid y number of steps; a positive even value is rounded up to the next odd value",
+                   IntegerValue (WH_BELLHOP_BOX_Y_STEPS_3D),
+                   MakeIntegerAccessor (&WossHelper::m_ySteps3D),
+                   MakeIntegerChecker<int> () )
+    .AddAttribute ("WossTxMinXOffset",
+                   "the minimum tx x offset [m]",
+                   DoubleValue (WH_TX_MIN_X_OFFSET_DEFAULT),
+                   MakeDoubleAccessor (&WossHelper::m_txMinXOffset),
+                   MakeDoubleChecker<double> () )
+    .AddAttribute ("WossTxMinYOffset",
+                   "the minimum tx y offset [m]",
+                   DoubleValue (WH_TX_MIN_Y_OFFSET_DEFAULT),
+                   MakeDoubleAccessor (&WossHelper::m_txMinYOffset),
+                   MakeDoubleChecker<double> () )
+    .AddAttribute ("WossTxMaxXOffset",
+                   "the maximum tx x offset [m]",
+                   DoubleValue (WH_TX_MAX_X_OFFSET_DEFAULT),
+                   MakeDoubleAccessor (&WossHelper::m_txMaxXOffset),
+                   MakeDoubleChecker<double> () )
+    .AddAttribute ("WossTxMaxYOffset",
+                   "the maximum tx y offset [m]",
+                   DoubleValue (WH_TX_MAX_Y_OFFSET_DEFAULT),
+                   MakeDoubleAccessor (&WossHelper::m_txMaxYOffset),
+                   MakeDoubleChecker<double> () )
     .AddAttribute ("WossManagerDebug",
                    "A boolean that enables or disables the debug screen output of WossManager object",
                    BooleanValue (WH_DEBUG_DEFAULT),
