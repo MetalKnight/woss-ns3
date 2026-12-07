@@ -78,9 +78,9 @@ Experiment::InitWossHelper (Ptr<WossHelper> wossHelper, Ptr<WossPropModel> wossP
 {
   wossHelper->SetAttribute ("ResDbUseBinary", BooleanValue (false));
   wossHelper->SetAttribute ("ResDbUseTimeArr", BooleanValue (true));
-  wossHelper->SetAttribute ("WossTotalRuns", IntegerValue(2));
   wossHelper->SetAttribute ("ResDbFilePath", StringValue ("./woss-aloha-example-output/res-db/"));
   wossHelper->SetAttribute ("ResDbFileName", StringValue ("woss-aloha-example-results.dat"));
+
   if (m_databasePath != "")
     {
 #if defined (WOSS_NETCDF_SUPPORT)
@@ -106,13 +106,24 @@ Experiment::InitWossHelper (Ptr<WossHelper> wossHelper, Ptr<WossPropModel> wossP
   // bellhop3d.exe, whose directory (/opt/ns/at/at_extracted/bin) must be on PATH.
   wossHelper->SetAttribute ("WossBellhopBinName", StringValue ("bellhop.exe"));
   wossHelper->SetAttribute ("WossWorkDirPath", StringValue ("./woss-aloha-example-output/work-dir/"));
-  wossHelper->SetAttribute ("WossSimTime", StringValue ("1|10|2012|0|1|1|1|10|2012|0|1|1"));
-  wossHelper->SetAttribute ("WossBellhopArrSyntax", IntegerValue (2)); // Check woss::BellhopArrSyntax; 2 means bellhop output syntax >= march 2019
-  wossHelper->SetAttribute ("WossBellhopShdSyntax", IntegerValue (1));
-  wossHelper->SetAttribute ("WossManagerTimeEvoActive", BooleanValue (m_useTimeEvolution));
   wossHelper->SetAttribute ("WossManagerTotalThreads", IntegerValue (0));
   wossHelper->SetAttribute ("WossManagerUseMultithread", BooleanValue (m_useMultithread));
   wossHelper->SetAttribute ("WossManagerUseThreadPool", BooleanValue (m_useThreadPool));
+  wossHelper->SetAttribute ("WossSimTime", StringValue ("1|10|2012|0|1|1|1|10|2012|0|1|1"));
+  wossHelper->SetAttribute ("WossTotalRuns", IntegerValue(1));
+  wossHelper->SetAttribute ("WossTotalRangeSteps", IntegerValue (100));
+  wossHelper->SetAttribute ("WossTxMinDepthOffset", DoubleValue (-0.1));
+  wossHelper->SetAttribute ("WossTxMaxDepthOffset", DoubleValue (0.1));
+  wossHelper->SetAttribute ("WossTotalTransmitters", IntegerValue(1));
+  wossHelper->SetAttribute ("WossTotalRxDepths", IntegerValue(1));
+  wossHelper->SetAttribute ("WossRxMinDepthOffset",  DoubleValue (-0.1));
+  wossHelper->SetAttribute ("WossRxMaxDepthOffset",  DoubleValue (0.1));
+  wossHelper->SetAttribute ("WossTotalRxRanges", IntegerValue(1));
+  wossHelper->SetAttribute ("WossRxMinRangeOffset", DoubleValue (-0.1));
+  wossHelper->SetAttribute ("WossRxMaxRangeOffset", DoubleValue (0.1));
+  wossHelper->SetAttribute ("WossTotalRays", IntegerValue(1000)); // use 0 for a longer and a most thorough sim
+  wossHelper->SetAttribute ("WossMinAngle", DoubleValue(-45.0));
+  wossHelper->SetAttribute ("WossMaxAngle", DoubleValue(45.0));
   wossHelper->SetAttribute ("WossBellhopModel", IntegerValue (m_bellhopModel));
   wossHelper->SetAttribute ("WossMinThetaRx3D", DoubleValue (-10.0));
   wossHelper->SetAttribute ("WossMaxThetaRx3D", DoubleValue (10.0));
@@ -124,6 +135,11 @@ Experiment::InitWossHelper (Ptr<WossHelper> wossHelper, Ptr<WossPropModel> wossP
   wossHelper->SetAttribute ("WossBoxY3D", DoubleValue (-1.0));
   wossHelper->SetAttribute ("WossYRange3D", DoubleValue (-1.0));
   wossHelper->SetAttribute ("WossYSteps3D", IntegerValue (15));
+  wossHelper->SetAttribute ("WossBellhopArrSyntax", IntegerValue (2)); // Check woss::BellhopArrSyntax; 2 means bellhop output syntax >= march 2019
+  wossHelper->SetAttribute ("WossBellhopShdSyntax", IntegerValue (1));
+  wossHelper->SetAttribute ("WossManagerTimeEvoActive", BooleanValue (m_useTimeEvolution));
+
+
   // The remaining Bellhop writer parameters required by the 3D pipeline: in 3D
   // mode the bathymetry method must be 'R' or 'C' and the altimetry type first
   // char 'R' or 'C'; in 2D mode the valid values are 'S'/'D' and 'L'. 

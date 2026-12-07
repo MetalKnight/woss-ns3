@@ -56,7 +56,7 @@
 #define WH_BATHYMETRY_METHOD_DEFAULT "D"
 #define WH_ALTIMETRY_TYPE_DEFAULT "L"
 #define WH_SIMULATION_TIMES_DEFAULT ()
-#define WH_CONCURRENT_THREADS_DEFAULT (0.0)
+#define WH_CONCURRENT_THREADS_DEFAULT (0)
 #define WH_BELLHOP_BIN_NAME_DEFAULT "bellhop.exe"
 #define WH_BELLHOP_ARR_SYNTAX_DEFAULT (2)
 #define WH_BELLHOP_ARR_SYNTAX_MIN (0)
@@ -2131,7 +2131,7 @@ WossHelper::GetTypeId ()
                    MakeBooleanChecker () )
     .AddAttribute ("WossManagerUseThreadPool",
                    "A boolean that enables or disables the multithread thread pool feature",
-                   BooleanValue (true),
+                   BooleanValue (false),
                    MakeBooleanAccessor (&WossHelper::m_wossManagerUseThreadPool),
                    MakeBooleanChecker () )
     .AddAttribute ("WossTransHandlerDebug",
