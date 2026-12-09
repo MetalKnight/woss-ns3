@@ -12,6 +12,7 @@ WOSS can be integrated in any network simulator or simulation tool that supports
 - WOSS
 - Acoustic Toolbox
 - NetCDF 4 with HDF5 or NetCDF legacy (optional)
+- For 3D / N×2D Bellhop modes (WOSS >= 3.0.0): the `bellhop3d.exe` binary on `$PATH` (its name is forced by WOSS in those modes)
 
 Latest WOSS source code, installation instructions and related libraries can be found at https://woss.dei.unipd.it
 
@@ -34,5 +35,7 @@ How to install 'woss-ns3' with *waf* (**OBSOLETE**):
 - finally run `./waf build`
 
 For info on how to install all the required libraries with the suggested paths, please check https://woss.dei.unipd.it/ 's installation guidelines.
+
+Full module documentation (model description, 3D Bellhop support, helper attributes, logging, caveats): `doc/woss.rst`.
 
 *Any issue should be reported via github Issue tracker or via e-mail to WOSS@guerra-tlc.com*.
