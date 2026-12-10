@@ -840,6 +840,8 @@ private:
 
   bool m_wossManagerDebug; //!< enable/disable the debug prints of the woss manager.
   bool m_isTimeEvolutionActive; //!< enable/disable the time evolution feature.
+  bool m_isTimeArrAvg; //!< enable/disable the receiver-window averaging of WossManager TimeArr queries.
+  bool m_isPressureAvg; //!< enable/disable the receiver-window averaging of WossManager Pressure queries.
   int m_concurrentThreads; //!< number of concurrent threads (0 = auto).
   double m_wossManagerSpaceSampling; //!< woss manager space sampling in meters
   bool m_wossManagerUseMultiThread; //!< enable/disable the multithread feature

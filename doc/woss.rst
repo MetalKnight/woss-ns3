@@ -170,7 +170,7 @@ This helper:
 Attributes
 ==========
 
-The ``WossHelper`` exposes the whole WOSS configuration through ns-3 attributes (80 in total, all registered in ``WossHelper::GetTypeId`` in ``helper/woss-helper.cc``; the defaults come from the ``WH_*`` macros at the top of that file). Physical quantities carry their units in square brackets.
+The ``WossHelper`` exposes the whole WOSS configuration through ns-3 attributes (82 in total, all registered in ``WossHelper::GetTypeId`` in ``helper/woss-helper.cc``; the defaults come from the ``WH_*`` macros at the top of that file). Physical quantities carry their units in square brackets.
 **Random generator and result database**
 
 ======================= ======================== =======================================================================================================================================
@@ -287,6 +287,8 @@ Attribute                     Type (default)            Description
 ``WossManagerSpaceSampling``  ``DoubleValue (0.0)``     WossManager will use the given radius [m] to sample the surface. 0 to disable the feature
 ``WossManagerUseMultithread`` ``BooleanValue (false)``  A boolean that enables or disables the multithread feature
 ``WossManagerUseThreadPool``  ``BooleanValue (false)``  A boolean that enables or disables the multithread thread pool feature
+``WossManagerTimeArrAvg``    ``BooleanValue (false)``  A boolean that enables or disables the receiver-window averaging of getWossTimeArr results (false = point extraction at the queried rx depth/range)
+``WossManagerPressureAvg``   ``BooleanValue (false)``  A boolean that enables or disables the receiver-window averaging of getWossPressure results (false = point extraction at the queried rx depth/range)
 ``WossTransHandlerDebug``     ``BooleanValue (false)``  A boolean that enables or disables the TransducerHandler's debug screen output
 ``WossControllerDebug``       ``BooleanValue (false)``  A boolean that enables or disables the WossController's debug screen output
 ``WossBoxDepth``              ``DoubleValue (-3000.0)`` The maximum depth to which Bellhop rays will be traced
@@ -363,6 +365,12 @@ Caveats
 - The ``.nc`` database attributes (``SedimDb*FilePath``, ``SspDbCoordFilePath``,
   ``BathyDbCoordFilePath``) require a WOSS build with NetCDF support
   (``WOSS_NETCDF_SUPPORT`` / ``WOSS_NETCDF4_SUPPORT``).
+- In 3D arrival mode (``WossBellhopMode`` = "A"/"a"), point queries now AVERAGE
+  over the receiver bearing slices (coherent sum ÷ Nθ, consistent with the
+  shadowgram reader) instead of coherently summing them: levels shift by
+  −20·log10(Nθ) dB relative to the previous behavior; use the
+  ``WossManagerTimeArrAvg``/``WossManagerPressureAvg`` attributes (``true``)
+  for full receiver-window averaged extraction.
 
 Validation
 **********

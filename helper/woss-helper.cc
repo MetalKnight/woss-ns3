@@ -297,6 +297,8 @@ WossHelper::WossHelper ()
     m_boxRange (WH_BOX_RANGE),
     m_wossManagerDebug (WH_DEBUG_DEFAULT),
     m_isTimeEvolutionActive (false),
+    m_isTimeArrAvg (false),
+    m_isPressureAvg (false),
     m_concurrentThreads (WH_CONCURRENT_THREADS_DEFAULT),
     m_wossManagerSpaceSampling (WH_SPACE_SAMPLING_DEFAULT),
     m_wossManagerUseMultiThread (false),
@@ -514,6 +516,8 @@ WossHelper::Initialize (Ptr<WossPropModel> wossPropModel)
       m_wossManagerSimple->setDebugFlag (m_wossManagerDebug);
       m_wossManagerSimple->setTimeEvolutionActiveFlag (m_isTimeEvolutionActive);
       m_wossManagerSimple->setSpaceSampling (m_wossManagerSpaceSampling);
+      m_wossManagerSimple->setTimeArrAvgFlag (m_isTimeArrAvg);
+      m_wossManagerSimple->setPressureAvgFlag (m_isPressureAvg);
 
       m_wossController->setWossManager (m_wossManagerSimple);
       wossPropModel->SetWossManager (m_wossManagerSimple);
@@ -527,6 +531,8 @@ WossHelper::Initialize (Ptr<WossPropModel> wossPropModel)
       m_wossManagerMulti->setSpaceSampling (m_wossManagerSpaceSampling);
       m_wossManagerMulti->setConcurrentThreads (m_concurrentThreads);
       m_wossManagerMulti->setUseThreadPoolFlag (m_wossManagerUseThreadPool);
+      m_wossManagerMulti->setTimeArrAvgFlag (m_isTimeArrAvg);
+      m_wossManagerMulti->setPressureAvgFlag (m_isPressureAvg);
 
       m_wossController->setWossManager (m_wossManagerMulti);
       wossPropModel->SetWossManager (m_wossManagerMulti);
@@ -2133,6 +2139,16 @@ WossHelper::GetTypeId ()
                    "A boolean that enables or disables the multithread thread pool feature",
                    BooleanValue (false),
                    MakeBooleanAccessor (&WossHelper::m_wossManagerUseThreadPool),
+                   MakeBooleanChecker () )
+    .AddAttribute ("WossManagerTimeArrAvg",
+                   "A boolean that enables or disables the receiver-window averaging of getWossTimeArr results (false = point extraction)",
+                   BooleanValue (false),
+                   MakeBooleanAccessor (&WossHelper::m_isTimeArrAvg),
+                   MakeBooleanChecker () )
+    .AddAttribute ("WossManagerPressureAvg",
+                   "A boolean that enables or disables the receiver-window averaging of getWossPressure results (false = point extraction)",
+                   BooleanValue (false),
+                   MakeBooleanAccessor (&WossHelper::m_isPressureAvg),
                    MakeBooleanChecker () )
     .AddAttribute ("WossTransHandlerDebug",
                    "A boolean that enables or disables the TransducerHandler's debug screen output",

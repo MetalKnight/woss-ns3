@@ -109,16 +109,20 @@ Experiment::InitWossHelper (Ptr<WossHelper> wossHelper, Ptr<WossPropModel> wossP
   wossHelper->SetAttribute ("WossManagerTotalThreads", IntegerValue (0));
   wossHelper->SetAttribute ("WossManagerUseMultithread", BooleanValue (m_useMultithread));
   wossHelper->SetAttribute ("WossManagerUseThreadPool", BooleanValue (m_useThreadPool));
+  // Receiver-window averaging flags: false = point extraction at the queried rx depth/range.
+  // true for window-averaged queries.
+  wossHelper->SetAttribute ("WossManagerTimeArrAvg", BooleanValue (true));
+  wossHelper->SetAttribute ("WossManagerPressureAvg", BooleanValue (true));
   wossHelper->SetAttribute ("WossSimTime", StringValue ("1|10|2012|0|1|1|1|10|2012|0|1|1"));
   wossHelper->SetAttribute ("WossTotalRuns", IntegerValue(1));
   wossHelper->SetAttribute ("WossTotalRangeSteps", IntegerValue (100));
   wossHelper->SetAttribute ("WossTxMinDepthOffset", DoubleValue (-0.1));
   wossHelper->SetAttribute ("WossTxMaxDepthOffset", DoubleValue (0.1));
   wossHelper->SetAttribute ("WossTotalTransmitters", IntegerValue(1));
-  wossHelper->SetAttribute ("WossTotalRxDepths", IntegerValue(1));
+  wossHelper->SetAttribute ("WossTotalRxDepths", IntegerValue(2));
   wossHelper->SetAttribute ("WossRxMinDepthOffset",  DoubleValue (-0.1));
   wossHelper->SetAttribute ("WossRxMaxDepthOffset",  DoubleValue (0.1));
-  wossHelper->SetAttribute ("WossTotalRxRanges", IntegerValue(1));
+  wossHelper->SetAttribute ("WossTotalRxRanges", IntegerValue(2));
   wossHelper->SetAttribute ("WossRxMinRangeOffset", DoubleValue (-0.1));
   wossHelper->SetAttribute ("WossRxMaxRangeOffset", DoubleValue (0.1));
   wossHelper->SetAttribute ("WossTotalRays", IntegerValue(1000)); // use 0 for a longer and a most thorough sim
