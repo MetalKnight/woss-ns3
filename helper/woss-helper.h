@@ -680,11 +680,12 @@ public:
                                 double bearing = WOSS_HELPER_ALL_BEARINGS (Bathymetry) );
 
   /**
-   * Returns a pointer to the woss::Bathymetry associated to the given input geometry.
+   * Returns the woss::Bathymetry stored at the given input geometry.
    * \param txCoord the geometry originating geographical coordinates
    * \param bearing the geometry bearing [radians]
    * \param range the geometry range
-   * \returns a valid woss::Bathymetry pointer if found, nullptr otherwise
+   * \returns the stored woss::Bathymetry value [m]; HUGE_VAL when the geometry
+   * was not found (WossDbManager miss sentinel)
    */
   woss::Bathymetry GetCustomBathymetry ( const woss::Coord& txCoord = WOSS_HELPER_ALL_COORDS (Bathymetry),
                                           double bearing = WOSS_HELPER_ALL_BEARINGS (Bathymetry),
@@ -793,7 +794,7 @@ private:
   double m_evolutionTimeQuantum;  //!< woss object configuration: evolution time quantum
   int m_totalRuns;  //!< woss object configuration: total number of channel simulator runs
   double m_frequencyStep;  //!< woss object configuration: number of frequency steps
-  double m_totalRangeSteps;  //!< woss object configuration: tx - rx range sampling in meters
+  int m_totalRangeSteps;  //!< woss object configuration: tx - rx range sampling steps
   double m_txMinDepthOffset;  //!< woss object configuration: transmitter min offset in meters
   double m_txMaxDepthOffset;  //!< woss object configuration: transmitter max offset in meters
   int m_totalTransmitters;  //!< woss object configuration: total number of transmitting sources
@@ -803,11 +804,11 @@ private:
   int m_totalRxRanges;  //!< woss object configuration: receiver range sampling
   double m_rxMinRangeOffset;  //!< woss object configuration: receiver min range offset in meters
   double m_rxMaxRangeOffset;  //!< woss object configuration: receiver max range offset in meters
-  double m_totalRays;  //!< woss object configuration: total number of rays (0 = automatic)
+  int m_totalRays;  //!< woss object configuration: total number of rays (0 = automatic)
   double m_minAngle;  //!< woss object configuration: minimum vertical angle in decimal degrees
   double m_maxAngle;  //!< woss object configuration: maximum vertical angle in decimal degrees
   double m_sspDepthPrecision;  //!< woss object configuration: SSP depth precision in meters
-  double m_normalizedSspDepthSteps;  //!< woss object configuration: SSP depth quantization steps
+  int m_normalizedSspDepthSteps;  //!< woss object configuration: SSP depth quantization steps
   std::string m_workDirPath;  //!< woss object configuration: path of the temporary directory
   std::string m_bellhopPath;  //!< woss object configuration: path of the Bellhop executable
   std::string m_bellhopBinName;  //!< woss object configuration: Bellhop binary name

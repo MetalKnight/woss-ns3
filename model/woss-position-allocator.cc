@@ -42,6 +42,7 @@ WossListPositionAllocator::GetTypeId (void)
 {
   static TypeId tid = TypeId ("ns3::WossListPositionAllocator")
     .SetParent<PositionAllocator> ()
+    .SetGroupName ("Woss")
     .AddConstructor<WossListPositionAllocator> ()
   ;
   return tid;
@@ -230,13 +231,12 @@ WossGridPositionAllocator::GetNext (void) const
 
           NS_LOG_DEBUG ("start coordinates=" << startCoord);
 
-          lat = woss::Coord::getCoordFromBearing (startCoord, M_PI / 2.0, (m_DeltaLat * (m_current / m_n)), m_Depth).getLatitude ();
           lon = woss::Coord::getCoordFromBearing (startCoord, M_PI / 2.0, (m_DeltaLon * (m_current % m_n)), m_Depth).getLongitude ();
 
           break;
 
         case COLUMN_FIRST:
-          lon = woss::Coord::getCoordFromBearing (originCoord, M_PI / 2.0, (m_DeltaLat * (m_current / m_n)), m_Depth).getLongitude ();
+          lon = woss::Coord::getCoordFromBearing (originCoord, M_PI / 2.0, (m_DeltaLon * (m_current / m_n)), m_Depth).getLongitude ();
 
           startCoord = woss::Coord (lat, lon);
 
@@ -244,8 +244,6 @@ WossGridPositionAllocator::GetNext (void) const
 
           lat = woss::Coord::getCoordFromBearing (startCoord, 0.0, 
                                                   (m_DeltaLat * (m_current % m_n)), m_Depth).getLatitude ();
-          lon = woss::Coord::getCoordFromBearing (startCoord, 0.0, 
-                                                  (m_DeltaLon * (m_current / m_n)), m_Depth).getLongitude ();
 
           break;
 

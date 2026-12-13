@@ -34,7 +34,7 @@
 #define WH_STRING_DEFAULT ""
 #define WH_TOTAL_RUNS_DEFAULT (2)
 #define WH_FREQUENCY_STEP_DEFAULT (0.0)
-#define WH_TOTAL_RANGE_STEPS_DEFAULT (3000.0)
+#define WH_TOTAL_RANGE_STEPS_DEFAULT (3000)
 #define WH_TX_MIN_DEPTH_OFFSET_DEFAULT (0.0)
 #define WH_TX_MAX_DEPTH_OFFSET_DEFAULT (0.0)
 #define WH_TOTAL_TRANSMITTERS_DEFAULT (1)
@@ -138,20 +138,33 @@ CreateCoordFromVector (Vector vect)
 }
 
 
+/**
+ * Writes the woss::SimTime in the twelve-field format:
+ * start day|month|year|hour|minute|second|end day|month|year|hour|minute|second
+ * (month is 1-based, year is the full year), re-parseable by operator >>
+ */
 std::ostream &
 operator << (std::ostream &os, const WossSimTime &simTime)
 {
-  os << simTime.start_time.getDay () << "|" << simTime.start_time.getMonth () << "|" << simTime.start_time.getYear () << "|"
-  << simTime.end_time.getDay () << "|" << simTime.end_time.getMonth () << "|" << simTime.end_time.getYear ();
+  os << simTime.start_time.getDay () << "|" << simTime.start_time.getMonth () + 1 << "|" << simTime.start_time.getYear () + 1900 << "|"
+  << simTime.start_time.getHours () << "|" << simTime.start_time.getMinutes () << "|" << simTime.start_time.getSeconds () << "|"
+  << simTime.end_time.getDay () << "|" << simTime.end_time.getMonth () + 1 << "|" << simTime.end_time.getYear () + 1900 << "|"
+  << simTime.end_time.getHours () << "|" << simTime.end_time.getMinutes () << "|" << simTime.end_time.getSeconds ();
 
   return os;
 }
 
+/**
+ * Parses a woss::SimTime from the twelve-field format written by operator <<:
+ * start day|month|year|hour|minute|second|end day|month|year|hour|minute|second.
+ * On ANY malformed or out-of-range input the stream failbit is set and simTime
+ * is left unmodified (no assignment, no assert).
+ */
 std::istream &
 operator >> (std::istream &is, WossSimTime &simTime)
 {
-  char c1, c2, c3, c4, c5, c6, c7, c8, c9, c10, c11;
-  int d1, mn1, y1, h1, m1, s1, d2, mn2, y2, h2, m2, s2;
+  char c1 = '\0', c2 = '\0', c3 = '\0', c4 = '\0', c5 = '\0', c6 = '\0', c7 = '\0', c8 = '\0', c9 = '\0', c10 = '\0', c11 = '\0';
+  int d1 = 0, mn1 = 0, y1 = 0, h1 = 0, m1 = 0, s1 = 0, d2 = 0, mn2 = 0, y2 = 0, h2 = 0, m2 = 0, s2 = 0;
 
   is >> d1 >> c1 >> mn1 >> c2 >> y1 >> c3 >> h1 >> c4 >> m1 >> c5 >> s1 >> c6
   >> d2 >> c7 >> mn2 >> c8 >> y2 >> c9 >> h2 >> c10 >> m2 >> c11 >> s2;
@@ -170,26 +183,42 @@ operator >> (std::istream &is, WossSimTime &simTime)
       )
     {
       is.setstate (std::ios_base::failbit);
+      return is;
     }
 
-  simTime.start_time.setDay (d1);
-  simTime.start_time.setMonth (mn1);
-  simTime.start_time.setYear (y1);
-  simTime.start_time.setHours (h1);
-  simTime.start_time.setMinutes (m1);
-  simTime.start_time.setSeconds (s1);
-
-  simTime.end_time.setDay (d2);
-  simTime.end_time.setMonth (mn2);
-  simTime.end_time.setYear (y2);
-  simTime.end_time.setHours (h2);
-  simTime.end_time.setMinutes (m2);
-  simTime.end_time.setSeconds (s2);
-
-  if ( !(simTime.start_time.isValid ()) || !(simTime.end_time.isValid ()) )
+  // range check BEFORE the asserting woss::Time setters (fail-fast on garbage)
+  if (d1 < 1 || d1 > 31 || mn1 < 1 || mn1 > 12 || y1 < 1900 || h1 < 0 || h1 > 23 || m1 < 0 || m1 > 59 || s1 < 0 || s1 > 59
+      || d2 < 1 || d2 > 31 || mn2 < 1 || mn2 > 12 || y2 < 1900 || h2 < 0 || h2 > 23 || m2 < 0 || m2 > 59 || s2 < 0 || s2 > 59)
     {
       is.setstate (std::ios_base::failbit);
+      return is;
     }
+
+  woss::Time startTime;
+  startTime.setDay (d1);
+  startTime.setMonth (mn1);
+  startTime.setYear (y1);
+  startTime.setHours (h1);
+  startTime.setMinutes (m1);
+  startTime.setSeconds (s1);
+
+  woss::Time endTime;
+  endTime.setDay (d2);
+  endTime.setMonth (mn2);
+  endTime.setYear (y2);
+  endTime.setHours (h2);
+  endTime.setMinutes (m2);
+  endTime.setSeconds (s2);
+
+  if ( !(startTime.isValid ()) || !(endTime.isValid ()) )
+    {
+      is.setstate (std::ios_base::failbit);
+      return is;
+    }
+
+  simTime.start_time = startTime;
+  simTime.end_time = endTime;
+
   return is;
 }
 
@@ -247,7 +276,7 @@ WossHelper::WossHelper ()
     m_wossDbManager (std::make_shared<woss::WossDbManager> ()),
     m_wossCreatorDebug (WH_DEBUG_DEFAULT),
     m_wossDebug (WH_DEBUG_DEFAULT),
-    m_wossClearWorkDir (true),
+    m_wossClearWorkDir (WH_DEBUG_DEFAULT),
     m_evolutionTimeQuantum (WH_TIME_EVOLUTION_DEFAULT),
     m_totalRuns (WH_TOTAL_RUNS_DEFAULT),
     m_frequencyStep (WH_FREQUENCY_STEP_DEFAULT),
@@ -302,7 +331,7 @@ WossHelper::WossHelper ()
     m_concurrentThreads (WH_CONCURRENT_THREADS_DEFAULT),
     m_wossManagerSpaceSampling (WH_SPACE_SAMPLING_DEFAULT),
     m_wossManagerUseMultiThread (false),
-    m_wossManagerUseThreadPool (true),
+    m_wossManagerUseThreadPool (false),
     m_wossManagerSimple (std::make_shared< woss::WossManagerSimple<woss::WossManagerResDb> > ()),
     m_wossManagerMulti (std::make_shared< woss::WossManagerSimple<woss::WossManagerResDbMT> > ()),
     m_wossTransducerHndlDebug (WH_DEBUG_DEFAULT),
@@ -631,12 +660,12 @@ WossHelper::SetAngles ( const woss::CustomAngles& angles, Ptr<MobilityModel> tx,
 
       if ( rx == nullptr )
         {
-          m_bellhopCreator->eraseAngles ( txLoc );
+          m_bellhopCreator->setAngles (angles, txLoc);
         }
       else
         {
           auto rxLoc = GetWossLocation ( rx );
-          m_bellhopCreator->eraseAngles ( txLoc, rxLoc );
+          m_bellhopCreator->setAngles (angles, txLoc, rxLoc);
         }
     }
 
@@ -1807,7 +1836,7 @@ WossHelper::GetTypeId ()
                    MakeBooleanChecker () )
 #if defined (WOSS_NETCDF4_SUPPORT)
     .AddAttribute ("SedimentDbDeck41DbType",
-                   "SSP WOA Db Type: 0 = V1 Format Db, 1 = V2 Format Db",
+                   "Sediment DECK41 Db Type: 0 = V1 data format, 1 = V2 data format",
                    IntegerValue (WH_SEDIMENT_DECK41_FORMAT_DEFAULT),
                    MakeIntegerAccessor (&WossHelper::m_sedimDbDeck41DbType),
                    MakeIntegerChecker<int> (WH_SEDIMENT_DECK41_FORMAT_MIN, WH_SEDIMENT_DECK41_FORMAT_MAX ) )
@@ -1929,7 +1958,7 @@ WossHelper::GetTypeId ()
                    "the created WOSS objects will place a receiver equally spaced in range |WossRxMaxDepthOffset - WossRxMinDepthOffset|",
                    IntegerValue (WH_TOTAL_RX_DEPTHS_DEFAULT),
                    MakeIntegerAccessor (&WossHelper::m_totalRxDepths),
-                   MakeIntegerChecker<uint32_t> () )
+                   MakeIntegerChecker<int> () )
     .AddAttribute ("WossRxMinDepthOffset",
                    "the created WOSS objects will create a number of WossTotalRxDepths rx equally spaced in range |WossRxMaxDepthOffset-WossRxMinDepthOffset|",
                    DoubleValue (WH_RX_MIN_DEPTH_OFFSET_DEFAULT),
@@ -1977,9 +2006,9 @@ WossHelper::GetTypeId ()
                    MakeDoubleChecker<double> () )
     .AddAttribute ("WossSspNormalizedDepthSteps",
                    "the created WOSS objects will have all normalized SSP with this number of depths",
-                   DoubleValue (WH_NORMALIZED_SSP_DEPTH_STEPS_DEFAULT),
-                   MakeDoubleAccessor (&WossHelper::m_normalizedSspDepthSteps),
-                   MakeDoubleChecker<double> () )
+                   IntegerValue (WH_NORMALIZED_SSP_DEPTH_STEPS_DEFAULT),
+                   MakeIntegerAccessor (&WossHelper::m_normalizedSspDepthSteps),
+                   MakeIntegerChecker<int> () )
     .AddAttribute ("WossWorkDirPath",
                    "the created WOSS objects will create its temporary files in this directory (full path)",
                    StringValue (WH_WORK_PATH_DEFAULT),

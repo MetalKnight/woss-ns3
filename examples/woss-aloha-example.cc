@@ -144,9 +144,11 @@ Experiment::InitWossHelper (Ptr<WossHelper> wossHelper, Ptr<WossPropModel> wossP
   wossHelper->SetAttribute ("WossManagerTimeEvoActive", BooleanValue (m_useTimeEvolution));
 
 
-  // The remaining Bellhop writer parameters required by the 3D pipeline: in 3D
+  // The remaining Bellhop writer parameters required by the pipeline: in 3D
   // mode the bathymetry method must be 'R' or 'C' and the altimetry type first
-  // char 'R' or 'C'; in 2D mode the valid values are 'S'/'D' and 'L'. 
+  // char must be 'R' or 'C'; in 2D mode the bathymetry write method is 'D' and
+  // the altimetry type is 'LL' (linear grid, LONG format: the per-range top
+  // sediments set below are written into the .ati file).
   // This example can run in both modes through the BellhopModel
   // command-line parameter, so the two mode-dependent codes are selected here.
   const bool is3D = (m_bellhopModel != 0);
@@ -403,7 +405,7 @@ Experiment::Run (uint32_t param)
     }
   else if (m_posAllocSelector == 4)
     {
-      Ptr<WossUniformDiscPositionAllocator> pos = CreateObject<WossUniformDiscPositionAllocator> ();
+      pos = CreateObject<WossUniformDiscPositionAllocator> ();
 
       pos->SetAttribute ("Latitude", DoubleValue (sinkLatitude));
       pos->SetAttribute ("Longitude", DoubleValue (sinkLongitude));

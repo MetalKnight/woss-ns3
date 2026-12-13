@@ -51,8 +51,9 @@ using namespace ns3;
  *
  * The default Bellhop model is BELLHOP_3D; set the BellhopModel command-line
  * parameter to 0 to run the example in 2D mode. The custom bathymetry is a
- * circle-symmetric radial profile, so the same environmental data is valid in
- * both 2D and 3D modes; no custom altimetry is set.
+ * circle-symmetric radial profile and the custom altimetry is the cave-ceiling
+ * radial profile (both keyed at the reference coordinate), so the same
+ * environmental data is valid in both 2D and 3D modes.
  */
 class Experiment
 {

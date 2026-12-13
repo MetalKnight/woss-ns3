@@ -31,9 +31,8 @@ namespace ns3 {
 
 WossRandomGenerator::WossRandomGenerator (int seed)
   : RandomGenerator (seed),
-    m_RandVar (NULL)
+    m_RandVar (CreateObject<UniformRandomVariable> ())
 {
-  m_RandVar = CreateObject<UniformRandomVariable> ();
 }
 
 

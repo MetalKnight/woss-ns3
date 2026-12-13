@@ -51,7 +51,7 @@ WOSS NS3 3D Bellhop support
 ###########################
 Since the WOSS 3.0.0 port, the module can run Bellhop in true 3D or N×2D mode in addition to the classic 2D mode, selected through the ``WossBellhopModel`` attribute (``0`` = 2D, the default, ``1`` = true 3D with horizontal refraction, ``2`` = N×2D, one 2D slice per receiver bearing). In 3D/N×2D modes WOSS always invokes the ``bellhop3d.exe`` binary — the name is forced internally and ``WossBellhopBinName`` is ignored there — so that binary must be on the ``$PATH``.
 
-The 3D geometry is configured through the attributes ``WossMinThetaRx3D``, ``WossMaxThetaRx3D``, ``WossThetaStepsRx3D`` (receiver bearing fan), ``WossMinBetaTx3D``, ``WossMaxBetaTx3D``, ``WossBetaStepsTx3D`` (transmitter bearing take-off) and ``WossBoxX3D``, ``WossBoxY3D``, ``WossYRange3D``, ``WossYSteps3D`` (grid box). The 3D pipeline also requires mode-dependent writer parameters: ``WossBellhopMode`` = "A" (TimeArr ASCII output), ``WossBellhopBathyType`` = "LL", bathymetry write method "R" in 3D ("D" in 2D) and altimetry type "RL" in 3D ("L" in 2D), as documented in the comment of ``examples/woss-aloha-example.cc``.
+The 3D geometry is configured through the attributes ``WossMinThetaRx3D``, ``WossMaxThetaRx3D``, ``WossThetaStepsRx3D`` (receiver bearing fan), ``WossMinBetaTx3D``, ``WossMaxBetaTx3D``, ``WossBetaStepsTx3D`` (transmitter bearing take-off) and ``WossBoxX3D``, ``WossBoxY3D``, ``WossYRange3D``, ``WossYSteps3D`` (grid box). The 3D pipeline also requires mode-dependent writer parameters: ``WossBellhopMode`` = "A" (TimeArr ASCII output), ``WossBellhopBathyType`` = "LL", bathymetry write method "R" in 3D ("D" in 2D) and altimetry type "RL" in 3D ("LL" in 2D in the example: long format, which writes the per-range top sediments into the .ati file), as documented in the comment of ``examples/woss-aloha-example.cc``.
 
 A typical 3D configuration, taken from ``examples/woss-aloha-example.cc`` (the ``BellhopModel`` command line parameter selects the mode; the example defaults to 3D):
 
@@ -193,7 +193,7 @@ Attribute                     Type (default)                    Description
 ============================= ================================= ================================================================================================================================
 ``SedimentDbCreatorDebug``    ``BooleanValue (false)``          A boolean that enables or disables the debug screen output of Sediment Db Creator
 ``SedimentDbDebug``           ``BooleanValue (false)``          A boolean that enables or disables the debug screen output of Sediment Db
-``SedimentDbDeck41DbType``    ``IntegerValue (1), range [0,1]`` SSP WOA Db Type: 0 = V1 Format Db, 1 = V2 Format Db
+``SedimentDbDeck41DbType``    ``IntegerValue (1), range [0,1]`` Sediment DECK41 Db Type: 0 = V1 data format, 1 = V2 data format
 ``SedimDbCoordFilePath``      ``StringValue ("")``              Sediment Db will read the coordinates database from this file (full path required)
 ``SedimDbMarsdenFilePath``    ``StringValue ("")``              Sediment Db will read the marsden square database from this file (full path required)
 ``SedimDbMarsdenOneFilePath`` ``StringValue ("")``              Sediment Db will read the marsden one square from this file (full path required)
@@ -219,7 +219,7 @@ Attribute                       Type (default)                             Descr
 ``WossEvolutionTimeQuantum``    ``DoubleValue (-1.0)``                     the created WOSS objects will use the given double as a time evolution quantum [s]. Use -1.0 to disable the feature
 ``WossTotalRuns``               ``IntegerValue (2)``                       the created WOSS objects will run the simulation for the given uint value
 ``WossFrequencyStep``           ``DoubleValue (0.0)``                      the created WOSS objects will run the simulation at each frequency step [Hz]. Use 0.0 to disable the feature
-``WossTotalRangeSteps``         ``IntegerValue (3000.0)``                  the created WOSS objects will divide each range by the given value
+``WossTotalRangeSteps``         ``IntegerValue (3000)``                    the created WOSS objects will divide each range by the given value
 ``WossTxMinDepthOffset``        ``DoubleValue (0.0)``                      the created WOSS objects will create a number of WossTotalTransmitters equally spaced in range \\|WossTxMaxDepthOffset-WossTxMinDepthOffset\\|
 ``WossTxMaxDepthOffset``        ``DoubleValue (0.0)``                      the created WOSS objects will create a number of WossTotalTransmitters equally spaced in range \\|WossTxMaxDepthOffset-WossTxMinDepthOffset\\|
 ``WossTotalTransmitters``       ``IntegerValue (1)``                       the created WOSS objects will create the given number of transmitter
@@ -233,7 +233,7 @@ Attribute                       Type (default)                             Descr
 ``WossMinAngle``                ``DoubleValue (-180.0)``                   the created WOSS objects will run bellhop with given starting launch angle
 ``WossMaxAngle``                ``DoubleValue (180.0)``                    the created WOSS objects will run bellhop with given ending launch angle
 ``WossSspDepthPrecision``       ``DoubleValue (1.0E-8)``                   the created WOSS objects will have the given SSP depth precision [m]
-``WossSspNormalizedDepthSteps`` ``DoubleValue (100000)``                   the created WOSS objects will have all normalized SSP with this number of depths
+``WossSspNormalizedDepthSteps`` ``IntegerValue (100000)``                  the created WOSS objects will have all normalized SSP with this number of depths
 ``WossWorkDirPath``             ``StringValue ("./woss-output/work-dir")`` the created WOSS objects will create its temporary files in this directory (full path)
 =============================== ========================================== ==========================================================================================================================================
 
@@ -355,21 +355,22 @@ Caveats
   malformed string, or a start/end time that is not a valid date, is rejected
   by the attribute parser; ``woss-aloha-example`` uses
   ``"1|10|2012|0|1|1|1|10|2012|0|1|1"``.
+- ``WossHelper`` must be ``Initialize (Ptr<WossPropModel>)``ed before the
+  simulation starts: ns-3 calls ``DoInitialize`` on created objects at run
+  time, and an uninitialized helper aborts the simulation with
+  ``NS_FATAL_ERROR`` ("Initialize (Ptr<WossPropModel> wossPropModel) has not
+  been called!").
 - Thorpe attenuation is hardcoded to ``true``: no attribute exposes it.
 - There is no ``ResDbUsePressure`` attribute: results are stored as ``TimeArr``
   (see ``ResDbUseTimeArr``).
 - The per-location 3D ``Set*`` methods reject single-sided calls (only ``tx``
   or only ``rx`` provided): they log ``NS_LOG_ERROR`` ("either both tx and rx
   or neither must be provided") and return ``false``
-  (``helper/woss-helper.cc:719-723``).
+  (see WossHelper::SetMinThetaRx3D in helper/woss-helper.cc).
 - The ``.nc`` database attributes (``SedimDb*FilePath``, ``SspDbCoordFilePath``,
   ``BathyDbCoordFilePath``) require a WOSS build with NetCDF support
   (``WOSS_NETCDF_SUPPORT`` / ``WOSS_NETCDF4_SUPPORT``).
-- In 3D arrival mode (``WossBellhopMode`` = "A"/"a"), point queries now AVERAGE
-  over the receiver bearing slices (coherent sum ÷ Nθ, consistent with the
-  shadowgram reader) instead of coherently summing them: levels shift by
-  −20·log10(Nθ) dB relative to the previous behavior; use the
-  ``WossManagerTimeArrAvg``/``WossManagerPressureAvg`` attributes (``true``)
+- Use the ``WossManagerTimeArrAvg``/``WossManagerPressureAvg`` attributes (``true``)
   for full receiver-window averaged extraction.
 
 Validation

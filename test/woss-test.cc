@@ -43,6 +43,7 @@
 
 #include <sstream>
 #include <cmath>
+#include <vector>
 
 using namespace ns3;
 
@@ -70,6 +71,8 @@ private:
 
   void InitWossHelper (Ptr<WossPropModel> wossProp);
 
+  void DoAnglesTest (void);
+
   bool DoPhyTests (Ptr<WossPropModel> prop);
   uint32_t DoOnePhyTest (Time t1, Time t2, uint32_t r1, uint32_t r2, Ptr<WossPropModel> prop, uint32_t mode1 = 0, uint32_t mode2 = 0);
   bool RxPacket (Ptr<NetDevice> dev, Ptr<const Packet> pkt, uint16_t mode, const Address &sender);
@@ -95,6 +98,7 @@ private:
 
 WossTest::WossTest ()
   : TestCase ("WOSS"),
+    m_bytesRx (0),
     m_databasePath (""),
     m_useTimeEvolution (false),
     m_useMultithread (false),
@@ -147,6 +151,45 @@ WossTest::InitWossHelper (Ptr<WossPropModel> wossProp)
       m_wossHelper->SetCustomSsp ("12|0|1508.42|10|1508.02|20|1507.71|30|1507.53|50|1507.03|75|1507.56|100|1508.08|125|1508.49|150|1508.91|200|1509.75|250|1510.58|300|1511.42");
     }
 
+}
+
+/**
+ * F1 regression test: per-pair and single-sided SetAngles must STORE the
+ * angles (they used to erase them); EraseAngles keeps the erase semantics.
+ * angTx/angRx use dedicated coordinates far from m_sinkCoord, and every
+ * created entry is erased at the end, so a stored custom angle can never
+ * leak into later Bellhop runs of this test (WossCreatorContainer::get
+ * matches locations by proximity via isEquivalentTo).
+ */
+void
+WossTest::DoAnglesTest (void)
+{
+  const woss::CoordZ angTxCoord (42.64, 10.175, 70.0);
+  const woss::CoordZ angRxCoord (woss::Coord::getCoordFromBearing (angTxCoord, M_PI / 2.0, 1000.0), 70.0);
+
+  Ptr<ConstantPositionMobilityModel> angTx = CreateObject<ConstantPositionMobilityModel> ();
+  Ptr<ConstantPositionMobilityModel> angRx = CreateObject<ConstantPositionMobilityModel> ();
+
+  angTx->SetPosition (CreateVectorFromCoordZ (angTxCoord));
+  angRx->SetPosition (CreateVectorFromCoordZ (angRxCoord));
+
+  NS_TEST_ASSERT_MSG_EQ (m_wossHelper->SetAngles ("10.0|20.0", angTx, angRx), true, "SetAngles (string, tx, rx) should succeed");
+
+  woss::CustomAngles pairAngles = m_wossHelper->GetAngles (angTx, angRx);
+  NS_TEST_ASSERT_MSG_EQ (pairAngles.min_angle, 10.0, "per-pair min angle should be 10.0 [dec degrees]");
+  NS_TEST_ASSERT_MSG_EQ (pairAngles.max_angle, 20.0, "per-pair max angle should be 20.0 [dec degrees]");
+
+  NS_TEST_ASSERT_MSG_EQ (m_wossHelper->SetAngles (woss::CustomAngles (30.0, 40.0), angTx), true, "single-sided SetAngles (tx only) should succeed");
+  woss::CustomAngles txAngles = m_wossHelper->GetAngles (angTx);
+  NS_TEST_ASSERT_MSG_EQ (txAngles.min_angle, 30.0, "single-sided tx min angle should be 30.0 [dec degrees]");
+  NS_TEST_ASSERT_MSG_EQ (txAngles.max_angle, 40.0, "single-sided tx max angle should be 40.0 [dec degrees]");
+
+  m_wossHelper->EraseAngles (angTx, angRx);
+  woss::CustomAngles erasedAngles = m_wossHelper->GetAngles (angTx, angRx);
+  NS_TEST_ASSERT_MSG_NE (erasedAngles.min_angle, 10.0, "per-pair angles should be gone after EraseAngles");
+
+  // full cleanup: also erase the single-sided (angTx, ALL_LOCATIONS) entry
+  m_wossHelper->EraseAngles (angTx);
 }
 
 bool
@@ -367,6 +410,9 @@ WossTest::DoRun (void)
 
   InitWossHelper (wossProp);
 
+  // F1 regression: per-pair and single-sided SetAngles store the angles
+  DoAnglesTest ();
+
   // CoordZ to Vector conversion check
   woss::CoordZ txCoordz = woss::CoordZ (woss::Coord::getCoordFromBearing (m_sinkCoord, M_PI / 2.0, 1000.0), 70.0);
 
@@ -419,12 +465,12 @@ WossTest::DoRun (void)
   // phy tests
   DoPhyTests (wossProp);
 
-#if 0 // disabled for now
+#if 0 // disabled: re-enabled by T14 (woss-ns3-check) but the WOSS channel receives no packet in this scenario (Bellhop rays terminate with "source is on or outside the boundaries"); failure recorded in the woss-ns3-check_TASKS.md plan (T14 results)
   // Propagation Tests: verify WOSS attenuation matches Thorp for deep water column case
   double ranges[3] = {500, 1000, 2500}; //create nodes at these ranges to receive packets (m)
   DoWossThorpTests (wossProp, ranges, 0, 0);
   DoWossThorpTests (wossProp, ranges, 3, 0.5);
-#endif 
+#endif
 }
 
 
@@ -646,6 +692,121 @@ Woss3DTest::DoRun (void)
 }
 
 
+/**
+ * \ingroup woss
+ * \file
+ * \brief Geographic grid-allocator geometry test: verifies ROW_FIRST and
+ * COLUMN_FIRST layouts with UNEQUAL DeltaLatitude/DeltaLongitude (the
+ * regression case of the grid-formula fix).
+ */
+class WossGridPositionAllocatorTest : public TestCase
+{
+public:
+  WossGridPositionAllocatorTest ();
+
+  virtual void DoRun (void);
+private:
+  void DoLayoutTest (WossGridPositionAllocator::LayoutType layoutType, uint32_t gridWidth,
+                     double deltaLat, double deltaLon, uint32_t nNodes);
+};
+
+
+WossGridPositionAllocatorTest::WossGridPositionAllocatorTest ()
+  : TestCase ("WOSS-GRID-ALLOCATOR")
+{
+}
+
+void
+WossGridPositionAllocatorTest::DoLayoutTest (WossGridPositionAllocator::LayoutType layoutType, uint32_t gridWidth,
+                                             double deltaLat, double deltaLon, uint32_t nNodes)
+{
+  Ptr<WossGridPositionAllocator> alloc = CreateObjectWithAttributes<WossGridPositionAllocator> (
+    "MinLatitude", DoubleValue (42.59),
+    "MinLongitude", DoubleValue (10.125),
+    "Depth", DoubleValue (70.0),
+    "DeltaLatitude", DoubleValue (deltaLat),
+    "DeltaLongitude", DoubleValue (deltaLon),
+    "GridWidth", UintegerValue (gridWidth),
+    "LayoutType", EnumValue (layoutType));
+
+  std::vector<woss::CoordZ> coords;
+  for (uint32_t i = 0; i < nNodes; ++i)
+    {
+      coords.push_back (CreateCoordZFromVector (alloc->GetNext ()));
+    }
+
+  // Origin check: the first node is exactly the grid origin (1 mm tolerance
+  // covers the WGS84 cartesian round-trip of the allocator output)
+  NS_TEST_ASSERT_MSG_EQ_TOL (coords[0].getGreatCircleDistance (woss::CoordZ (42.59, 10.125, 70.0)),
+                             0.0, 1e-3, "grid allocator origin outside of tolerance [m]");
+
+  if (layoutType == WossGridPositionAllocator::ROW_FIRST)
+    {
+      // Row-major: node r*gw+c is north of (r-1)*gw+c by deltaLat and east of
+      // r*gw+c-1 by deltaLon
+      for (uint32_t r = 1; r < nNodes / gridWidth; ++r)
+        {
+          for (uint32_t c = 0; c < gridWidth; ++c)
+            {
+              NS_TEST_ASSERT_MSG_EQ_TOL (coords[r * gridWidth + c].getGreatCircleDistance (coords[(r - 1) * gridWidth + c]),
+                                         deltaLat, 0.5, "ROW_FIRST row spacing != DeltaLatitude [m]");
+            }
+        }
+      for (uint32_t r = 0; r < nNodes / gridWidth; ++r)
+        {
+          for (uint32_t c = 1; c < gridWidth; ++c)
+            {
+              NS_TEST_ASSERT_MSG_EQ_TOL (coords[r * gridWidth + c].getGreatCircleDistance (coords[r * gridWidth + c - 1]),
+                                         deltaLon, 0.5, "ROW_FIRST column spacing != DeltaLongitude [m]");
+            }
+          // same-row latitude equality
+          NS_TEST_ASSERT_MSG_LT (std::fabs (coords[r * gridWidth + gridWidth - 1].getLatitude ()
+                                            - coords[r * gridWidth].getLatitude ()), 1e-9,
+                                 "ROW_FIRST same-row latitudes differ [dec degrees]");
+        }
+    }
+  else
+    {
+      // Column-major: node c*gw+i is east of (c-1)*gw+i by deltaLon and north
+      // of c*gw+i-1 by deltaLat
+      for (uint32_t c = 1; c < nNodes / gridWidth; ++c)
+        {
+          for (uint32_t i = 0; i < gridWidth; ++i)
+            {
+              // the column longitudes are computed from the ORIGIN latitude, so
+              // at row i's latitude the east-west spacing is compressed by
+              // cos(lat_i)/cos(lat_origin) (inherent effect of the COLUMN_FIRST
+              // formula); the pre-fix error (deltaLat used instead of deltaLon)
+              // is far outside this tolerance
+              const double expectedSpacing = deltaLon * std::cos (coords[i].getLatitude () * M_PI / 180.0)
+                                             / std::cos (42.59 * M_PI / 180.0);
+              NS_TEST_ASSERT_MSG_EQ_TOL (coords[c * gridWidth + i].getGreatCircleDistance (coords[(c - 1) * gridWidth + i]),
+                                         expectedSpacing, 0.5, "COLUMN_FIRST column spacing != DeltaLongitude compressed by cos(lat) [m]");
+            }
+        }
+      for (uint32_t c = 0; c < nNodes / gridWidth; ++c)
+        {
+          for (uint32_t i = 1; i < gridWidth; ++i)
+            {
+              NS_TEST_ASSERT_MSG_EQ_TOL (coords[c * gridWidth + i].getGreatCircleDistance (coords[c * gridWidth + i - 1]),
+                                         deltaLat, 0.5, "COLUMN_FIRST row spacing != DeltaLatitude [m]");
+            }
+          // same-column longitude equality
+          NS_TEST_ASSERT_MSG_LT (std::fabs (coords[c * gridWidth + gridWidth - 1].getLongitude ()
+                                            - coords[c * gridWidth].getLongitude ()), 1e-9,
+                                 "COLUMN_FIRST same-column longitudes differ [dec degrees]");
+        }
+    }
+}
+
+void
+WossGridPositionAllocatorTest::DoRun (void)
+{
+  DoLayoutTest (WossGridPositionAllocator::ROW_FIRST, 3, 5000.0, 2000.0, 6);
+  DoLayoutTest (WossGridPositionAllocator::COLUMN_FIRST, 3, 5000.0, 2000.0, 6);
+}
+
+
 class WossTestSuite : public TestSuite
 {
 public:
@@ -657,6 +818,7 @@ WossTestSuite::WossTestSuite ()
 {
   AddTestCase (new WossTest, Duration::QUICK);
   AddTestCase (new Woss3DTest, Duration::QUICK);
+  AddTestCase (new WossGridPositionAllocatorTest, Duration::QUICK);
 }
 
 static WossTestSuite g_uanWossTestSuite;
