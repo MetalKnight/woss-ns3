@@ -48,7 +48,11 @@
 #define WH_MIN_ANGLE_DEFAULT (-180.0)
 #define WH_MAX_ANGLE_DEFAULT (180.0)
 #define WH_SSP_DEPTH_PRECISION_DEFAULT (1.0E-8)
-#define WH_NORMALIZED_SSP_DEPTH_STEPS_DEFAULT (100000)
+// Disabled by default (-1): an already-normalized SSP matrix keeps its original depth matrix
+// (a non-normalized map degrades to a single-profile grid); a realistic positive count resamples
+// any map onto an equally-spaced grid (one entry per step, clamped to
+// BellhopWoss::MAX_TRANSFORM_SSP_DEPTH_STEPS = 10000).
+#define WH_NORMALIZED_SSP_DEPTH_STEPS_DEFAULT (-1)
 #define WH_WORK_PATH_DEFAULT "./woss-output/work-dir"
 #define WH_BELLHOP_MODE_DEFAULT "A"
 #define WH_BEAM_OPTIONS_DEFAULT "B"
@@ -2005,7 +2009,7 @@ WossHelper::GetTypeId ()
                    MakeDoubleAccessor (&WossHelper::m_sspDepthPrecision),
                    MakeDoubleChecker<double> () )
     .AddAttribute ("WossSspNormalizedDepthSteps",
-                   "the created WOSS objects will have all normalized SSP with this number of depths",
+                   "the created WOSS objects will resample all SSP onto this number of equally-spaced depth points (one entry per step; values above 10000 are clamped; values <= 0 - the default - disable the resampling: an already-normalized matrix keeps its original depth nodes, a non-normalized map degrades to a single-profile grid)",
                    IntegerValue (WH_NORMALIZED_SSP_DEPTH_STEPS_DEFAULT),
                    MakeIntegerAccessor (&WossHelper::m_normalizedSspDepthSteps),
                    MakeIntegerChecker<int> () )

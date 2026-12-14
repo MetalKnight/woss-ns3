@@ -55,7 +55,8 @@ using namespace ns3;
  *
  * The class test perform the following:
  * -# a Vector to woss::CoordZ conversion check. the conversion should be inside tolerance
- * -# it creates two nodes at 1000m distance and then it checks that the WOSS computed attenuation of both channels is within tolerance
+ * -# it creates two nodes at 1000m distance and then it checks that the WOSS computed INCOHERENT arrival power of both channels is within 1.0 dB tolerance (the raw-TimeArr metric is grid-invariant; the coherent symbol-window-tap sum is not)
+ * -# it checks the WOSS manager time-arrival averaging flag: with the flag ON the manager TimeArr must match the direct receiver-window average, and with the flag OFF it must match the direct point extraction, both verified on pairs never queried before (the results DB caches each pair's first answer regardless of the flag)
  * -# it then performs PHY tests by:
  * -# testing a PSK no-collision scenario
  * -# testing a PSK collision scenario
@@ -80,6 +81,17 @@ private:
   void SendOnePacket (Ptr<UanNetDevice> dev, uint32_t mode);
   void WossThorpRun(Ptr<UanChannel> chan);
   void DoWossThorpTests(Ptr<WossPropModel> prop, double ranges[], double windNoise, double shipNoise);
+
+  static double IncoherentLevelDb (const std::unique_ptr<woss::TimeArr>& timeArr);
+
+  void DoConversionTest (const woss::CoordZ& txCoordz);
+
+  void DoDelayTest (Ptr<WossPropModel> prop, UanTxMode mode, const woss::CoordZ& txCoordz);
+
+  void DoReciprocityTest (Ptr<WossPropModel> prop, UanTxMode mode, const woss::CoordZ& txCoordz);
+
+  void DoTimeArrAvgTest (Ptr<WossPropModel> prop, UanTxMode mode);
+
   void PktRxOkThorpCallback (Ptr< Packet > pkt, double sinr, UanTxMode mode);
   void PktRxOkWossCallback (Ptr< Packet > pkt, double sinr, UanTxMode mode);
 
@@ -520,13 +532,23 @@ WossTest::DoWossThorpTests (Ptr<WossPropModel> prop, double ranges[], double win
 }
 
 
+double
+WossTest::IncoherentLevelDb (const std::unique_ptr<woss::TimeArr>& timeArr)
+{
+  double sumPower = 0.0;
+  for (auto it = timeArr->begin (); it != timeArr->end (); ++it)
+    {
+      double amp = ::std::abs (it->second);
+      sumPower += amp * amp;
+    }
+  return -10.0 * ::std::log10 (sumPower);
+}
+
+
 void
 WossTest::DoRun (void)
 {
   UanTxMode mode = UanTxModeFactory::CreateMode (UanTxMode::PSK, 200, 200, 22000, 4000, 4, "Test Mode");
-
-  Ptr<ConstantPositionMobilityModel> mobility = CreateObject<ConstantPositionMobilityModel> ();
-  Ptr<ConstantPositionMobilityModel> mobility2 = CreateObject<ConstantPositionMobilityModel> ();
 
   Ptr<WossPropModel> wossProp = CreateObjectWithAttributes<WossPropModel> ();
   m_wossHelper = CreateObjectWithAttributes<WossHelper> ();
@@ -538,6 +560,32 @@ WossTest::DoRun (void)
 
   // CoordZ to Vector conversion check
   woss::CoordZ txCoordz = woss::CoordZ (woss::Coord::getCoordFromBearing (m_sinkCoord, M_PI / 2.0, 1000.0), 70.0);
+  DoConversionTest (txCoordz);
+
+  // propagation delay of forward == reverse channel check
+  DoDelayTest (wossProp, mode, txCoordz);
+
+  // forward vs reverse channel reciprocity check
+  DoReciprocityTest (wossProp, mode, txCoordz);
+
+  // WOSS manager time-arrival averaging flag check
+  DoTimeArrAvgTest (wossProp, mode);
+
+  // phy tests
+  DoPhyTests (wossProp);
+
+  // Propagation Tests: verify WOSS attenuation matches Thorp for deep water column case
+  double ranges[3] = {500, 1000, 2500}; //create nodes at these ranges to receive packets (m)
+  DoWossThorpTests (wossProp, ranges, 0, 0);
+  DoWossThorpTests (wossProp, ranges, 3, 0.5);
+}
+
+
+void
+WossTest::DoConversionTest (const woss::CoordZ& txCoordz)
+{
+  Ptr<ConstantPositionMobilityModel> mobility = CreateObject<ConstantPositionMobilityModel> ();
+  Ptr<ConstantPositionMobilityModel> mobility2 = CreateObject<ConstantPositionMobilityModel> ();
 
   Vector txVector = CreateVectorFromCoordZ (CreateCoordZFromVector (CreateVectorFromCoordZ (txCoordz)));
 
@@ -547,51 +595,99 @@ WossTest::DoRun (void)
   double dist = mobility->GetDistanceFrom (mobility2);
 
   NS_TEST_ASSERT_MSG_EQ_TOL (dist, 0.0, 0.001, "Vector conversion outside of tolerance");
+}
 
-  // propagation delay of forward == reverse channel check
-  Time delay = wossProp->GetDelay (m_sinkCoord, txCoordz, mode, -100.0);
-  Time delay2 = wossProp->GetDelay (txCoordz, m_sinkCoord, mode, -100.0);
+
+void
+WossTest::DoDelayTest (Ptr<WossPropModel> prop, UanTxMode mode, const woss::CoordZ& txCoordz)
+{
+  Time delay = prop->GetDelay (m_sinkCoord, txCoordz, mode, -100.0);
+  Time delay2 = prop->GetDelay (txCoordz, m_sinkCoord, mode, -100.0);
 
   NS_TEST_ASSERT_MSG_EQ_TOL (delay.GetSeconds (), delay2.GetSeconds (), 0.001, "Got two delays outside of tolerance");
+}
 
-  // channel total attenuation db of forward == reverse channel check
-  mobility->SetPosition (CreateVectorFromCoordZ (m_sinkCoord));
-  mobility2->SetPosition (CreateVectorFromCoordZ (txCoordz));
 
-  UanPdp pdp = wossProp->GetPdp (mobility, mobility2, mode);
-  UanPdp pdp2 = wossProp->GetPdp (mobility2, mobility, mode);
+void
+WossTest::DoReciprocityTest (Ptr<WossPropModel> prop, UanTxMode mode, const woss::CoordZ& txCoordz)
+{
+  // The raw TimeArr from the WOSS manager is used on purpose: the GetPdp
+  // path bins the arrivals into COHERENT symbol-time taps (CreateUanPdp
+  // -> coherentSumSample), whose per-direction interference realization
+  // depends on the exact arrival delays, so any SSP-grid change re-rolls
+  // it; the INCOHERENT sum of the arrival powers (the same raw-TimeArr
+  // metric the D2a check of DoWossThorpTests uses) is a grid-invariant
+  // reciprocal quantity.
+  std::unique_ptr<woss::TimeArr> timeArrFwd = prop->GetWossManager ()->getWossTimeArr (m_sinkCoord, txCoordz, mode.GetCenterFreqHz (), mode.GetCenterFreqHz ());
+  NS_ASSERT_MSG (timeArrFwd != nullptr, "WOSS TimeArr is null for the forward reciprocity pair");
+  std::unique_ptr<woss::TimeArr> timeArrRev = prop->GetWossManager ()->getWossTimeArr (txCoordz, m_sinkCoord, mode.GetCenterFreqHz (), mode.GetCenterFreqHz ());
+  NS_ASSERT_MSG (timeArrRev != nullptr, "WOSS TimeArr is null for the reverse reciprocity pair");
 
   double channelAttDb = 0.0;
   double channelAttDb2 = 0.0;
 
-  for (UanPdp::Iterator it = pdp.GetBegin (); it != pdp.GetEnd (); ++it)
+  for (auto it = timeArrFwd->begin (); it != timeArrFwd->end (); ++it)
     {
-      channelAttDb += ::std::pow (::std::abs (it->GetAmp ()), 2.0);
+      double amp = ::std::abs (it->second);
+      channelAttDb += amp * amp;
     }
 
-  for (UanPdp::Iterator it2 = pdp2.GetBegin (); it2 != pdp2.GetEnd (); ++it2)
+  for (auto it = timeArrRev->begin (); it != timeArrRev->end (); ++it)
     {
-      channelAttDb2 += ::std::pow (::std::abs (it2->GetAmp ()), 2.0);
+      double amp = ::std::abs (it->second);
+      channelAttDb2 += amp * amp;
     }
-  ::std::cout << "channelAttDb = " << channelAttDb << "; channelAttDb2 = " << channelAttDb2 << ::std::endl;
 
-  channelAttDb = ::std::sqrt (channelAttDb);
   channelAttDb = -10.0 * ::std::log10 (channelAttDb);
-
-  channelAttDb2 = ::std::sqrt (channelAttDb2);
   channelAttDb2 = -10.0 * ::std::log10 (channelAttDb2);
 
   ::std::cout << "channelAttDb = " << channelAttDb << "; channelAttDb2 = " << channelAttDb2 << ::std::endl;
 
-  NS_TEST_ASSERT_MSG_EQ_TOL (channelAttDb, channelAttDb2, 0.5, "Got two attenuation dbs outside of tolerance");
+  NS_TEST_ASSERT_MSG_EQ_TOL (channelAttDb, channelAttDb2, 1.0, "Got two incoherent attenuation dbs outside of tolerance");
+}
 
-  // phy tests
-  DoPhyTests (wossProp);
 
-  // Propagation Tests: verify WOSS attenuation matches Thorp for deep water column case
-  double ranges[3] = {500, 1000, 2500}; //create nodes at these ranges to receive packets (m)
-  DoWossThorpTests (wossProp, ranges, 0, 0);
-  DoWossThorpTests (wossProp, ranges, 3, 0.5);
+void
+WossTest::DoTimeArrAvgTest (Ptr<WossPropModel> prop, UanTxMode mode)
+{
+  // The helper default (WossManagerTimeArrAvg = false) must reach the manager,
+  // and the flag must route getWossTimeArr between the receiver-window average
+  // (Woss::getAvgTimeArr, default full-window box) and the point extraction
+  // (Woss::getTimeArr at the exact tx depth / rx depth / great-circle distance).
+  // Each side is proven on a FRESH pair: the results database caches the first
+  // answer of every pair regardless of the flag, so a repeated query of an
+  // already-cached pair would not exercise the flag at all.
+  std::shared_ptr<woss::WossManager> wossManager = prop->GetWossManager ();
+  NS_ASSERT_MSG (wossManager != nullptr, "WOSS manager is null for the time-arr-avg check");
+  NS_ASSERT_MSG (wossManager->getTimeArrAvgFlag () == false, "WOSS manager time-arr-avg flag is not at the helper default (false)");
+
+  // averaging side: flag ON, fresh pair at 1500 m
+  woss::CoordZ rxCoordzAvg = woss::CoordZ (woss::Coord::getCoordFromBearing (m_sinkCoord, M_PI / 2.0, 1500.0), 70.0);
+  wossManager->setTimeArrAvgFlag (true);
+  std::unique_ptr<woss::TimeArr> avgTimeArr = wossManager->getWossTimeArr (m_sinkCoord, rxCoordzAvg, mode.GetCenterFreqHz (), mode.GetCenterFreqHz ());
+  wossManager->setTimeArrAvgFlag (false);
+  NS_ASSERT_MSG (avgTimeArr != nullptr, "WOSS TimeArr is null for the averaged pair");
+  std::shared_ptr<woss::Woss> avgWoss = wossManager->getActiveWoss (m_sinkCoord, rxCoordzAvg, mode.GetCenterFreqHz (), mode.GetCenterFreqHz ());
+  NS_ASSERT_MSG (avgWoss != nullptr, "WOSS active object is null for the averaged pair");
+  std::unique_ptr<woss::TimeArr> directAvgTimeArr = avgWoss->getAvgTimeArr (mode.GetCenterFreqHz (), m_sinkCoord.getDepth ());
+  NS_ASSERT_MSG (directAvgTimeArr != nullptr, "WOSS direct averaged TimeArr is null");
+  double avgLevelDb = IncoherentLevelDb (avgTimeArr);
+  double directAvgLevelDb = IncoherentLevelDb (directAvgTimeArr);
+  NS_TEST_ASSERT_MSG_EQ_TOL (avgLevelDb, directAvgLevelDb, 1e-6, "Averaged manager TimeArr does not match the direct receiver-window average");
+
+  // point side: flag OFF (restored above), fresh pair at 1750 m
+  woss::CoordZ rxCoordzPoint = woss::CoordZ (woss::Coord::getCoordFromBearing (m_sinkCoord, M_PI / 2.0, 1750.0), 70.0);
+  std::unique_ptr<woss::TimeArr> pointTimeArr = wossManager->getWossTimeArr (m_sinkCoord, rxCoordzPoint, mode.GetCenterFreqHz (), mode.GetCenterFreqHz ());
+  NS_ASSERT_MSG (pointTimeArr != nullptr, "WOSS TimeArr is null for the point pair");
+  std::shared_ptr<woss::Woss> pointWoss = wossManager->getActiveWoss (m_sinkCoord, rxCoordzPoint, mode.GetCenterFreqHz (), mode.GetCenterFreqHz ());
+  NS_ASSERT_MSG (pointWoss != nullptr, "WOSS active object is null for the point pair");
+  std::unique_ptr<woss::TimeArr> directPointTimeArr = pointWoss->getTimeArr (mode.GetCenterFreqHz (), m_sinkCoord.getDepth (), rxCoordzPoint.getDepth (), m_sinkCoord.getGreatCircleDistance (rxCoordzPoint));
+  NS_ASSERT_MSG (directPointTimeArr != nullptr, "WOSS direct point TimeArr is null");
+  double pointLevelDb = IncoherentLevelDb (pointTimeArr);
+  double directPointLevelDb = IncoherentLevelDb (directPointTimeArr);
+  NS_TEST_ASSERT_MSG_EQ_TOL (pointLevelDb, directPointLevelDb, 1e-6, "Point-extraction manager TimeArr does not match the direct point extraction");
+
+  ::std::cout << "timeArrAvg levels: avg = " << avgLevelDb << " (direct " << directAvgLevelDb << "); point = " << pointLevelDb << " (direct " << directPointLevelDb << ")" << ::std::endl;
 }
 
 

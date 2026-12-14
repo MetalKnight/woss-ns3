@@ -233,7 +233,7 @@ Attribute                       Type (default)                             Descr
 ``WossMinAngle``                ``DoubleValue (-180.0)``                   the created WOSS objects will run bellhop with given starting launch angle
 ``WossMaxAngle``                ``DoubleValue (180.0)``                    the created WOSS objects will run bellhop with given ending launch angle
 ``WossSspDepthPrecision``       ``DoubleValue (1.0E-8)``                   the created WOSS objects will have the given SSP depth precision [m]
-``WossSspNormalizedDepthSteps`` ``IntegerValue (100000)``                  the created WOSS objects will have all normalized SSP with this number of depths
+``WossSspNormalizedDepthSteps`` ``IntegerValue (-1)``                       the created WOSS objects will resample all SSP onto this number of equally-spaced depth points (one entry per step; values above 10000 are clamped; values <= 0 - the default - disable the resampling: an already-normalized matrix keeps its original depth nodes, a non-normalized map degrades to a single-profile grid)
 ``WossWorkDirPath``             ``StringValue ("./woss-output/work-dir")`` the created WOSS objects will create its temporary files in this directory (full path)
 =============================== ========================================== ==========================================================================================================================================
 
