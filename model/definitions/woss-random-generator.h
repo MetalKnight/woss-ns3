@@ -18,6 +18,11 @@
  * Author: Federico Guerra <WOSS@guerra-tlc.com>
  */
 
+/**
+ * @file woss-random-generator.h
+ * @brief Wrapper class for woss::RandomGenerator
+ */
+
 #ifdef NS3_WOSS_SUPPORT
 
 #ifndef WOSS_RANDOM_GENERATOR_H
@@ -30,9 +35,9 @@
 namespace ns3 {
 
 /**
-* \class WossRandomGenerator
+* @class WossRandomGenerator
 *
-* \brief Wrapper class for woss::RandomGenerator.
+* @brief Wrapper class for woss::RandomGenerator.
 *
 * woss::RandomGenerator wraps a ns3::UniformRandomVariable into the WOSS framework.
 *
@@ -50,7 +55,7 @@ public:
     * not used. The RandomVar is created with default random
     * generator seed, while the stream can be assigned via AssignStreams
     *
-    * \param seed assigned stream
+    * @param seed assigned stream
     */
   WossRandomGenerator ( int seed = 0 );
 
@@ -81,7 +86,7 @@ public:
    * not used. The RandomVar is created with default random
    * generator seed, while the stream can be assigned via AssignStreams
    * on the private m_RandVar
-   * \param seed assigned stream
+   * @param seed assigned stream
    */
   virtual std::unique_ptr<woss::RandomGenerator> create ( int seed ) const override;
 
@@ -94,7 +99,7 @@ public:
    * not used. The RandomVar is created with default random
    * generator seed, while the stream can be assigned via AssignStreams
    * on the private m_RandVar
-   * \param seed assigned seed in double format
+   * @param seed assigned seed in double format
    */
   virtual std::unique_ptr<woss::RandomGenerator> create ( double seed ) const;
 
@@ -107,13 +112,13 @@ public:
 
   /**
    * returns a random double numer
-   * \returns a random double number
+   * @return a random double number
    */
   virtual double getRand () const override;
 
   /**
    * returns a random integer numer in range [0, INT_MAX]
-   * \returns a random integer number
+   * @return a random integer number
    */
   virtual int getRandInt () const override;
 
@@ -122,7 +127,7 @@ public:
    * Usually a woss::RandomGenerator is created and then initialized
    * with this function.
    * The initialization is performed only once.
-   * \see AssignStreams
+   * @see AssignStreams
    */
   virtual void initialize () override;
 

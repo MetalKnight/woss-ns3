@@ -18,6 +18,11 @@
  * Author: Federico Guerra <WOSS@guerra-tlc.com>
  */
 
+/**
+ * @file woss-random-generator.cc
+ * @brief Implementation of the WossRandomGenerator class
+ */
+
 #ifdef NS3_WOSS_SUPPORT
 
 #include <climits>

@@ -18,6 +18,11 @@
  * Authors: Federico Guerra <WOSS@guerra-tlc.com>, Randall Plate <rplate@spawar.navy.mil>
  */
 
+/**
+ * @file woss-test.cc
+ * @brief Test suite of the woss-ns3 module (devices-woss suite)
+ */
+
 #ifdef NS3_WOSS_SUPPORT
 
 #include "ns3/core-module.h"
@@ -49,7 +54,7 @@
 using namespace ns3;
 
 /**
- * \ingroup woss
+ * @ingroup woss
  *
  * WOSS test
  *
@@ -692,9 +697,10 @@ WossTest::DoTimeArrAvgTest (Ptr<WossPropModel> prop, UanTxMode mode)
 
 
 /**
- * \ingroup woss
- * \file
- * \brief Minimal 3D-mode test: configures WossHelper in BELLHOP_3D mode with
+ * @ingroup woss
+ * @class Woss3DTest
+ *
+ * @brief Minimal 3D-mode test: configures WossHelper in BELLHOP_3D mode with
  * the circle-symmetric bathymetry rule and verifies one no-collision packet
  * exchange end-to-end through bellhop3d.exe.
  */
@@ -910,8 +916,8 @@ Woss3DTest::DoRun (void)
 
 
 /**
- * \ingroup woss
- * \brief N2D-mode end-to-end test: faithful mirror of Woss3DTest (same cave
+ * @ingroup woss
+ * @brief N2D-mode end-to-end test: faithful mirror of Woss3DTest (same cave
  * scenario, topology and assertions) running BELLHOP_N2D (model 2) -- covers
  * the N2D writer/reader path (bellhop3d.exe slices with beta = theta) that no
  * other test exercises.
@@ -1134,9 +1140,10 @@ WossN2DTest::DoRun (void)
 
 
 /**
- * \ingroup woss
- * \file
- * \brief Geographic grid-allocator geometry test: verifies ROW_FIRST and
+ * @ingroup woss
+ * @class WossGridPositionAllocatorTest
+ *
+ * @brief Geographic grid-allocator geometry test: verifies ROW_FIRST and
  * COLUMN_FIRST layouts with UNEQUAL DeltaLatitude/DeltaLongitude (the
  * regression case of the grid-formula fix).
  */

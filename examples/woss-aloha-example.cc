@@ -18,8 +18,8 @@
  * Author: Federico Guerra <WOSS@guerra-tlc.com>
  */
 /**
- * \file woss-aloha-example.cc
- * \ingroup WOSS
+ * @file woss-aloha-example.cc
+ * @ingroup woss
  *
  *
  */

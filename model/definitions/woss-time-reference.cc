@@ -18,6 +18,11 @@
  * Author: Federico Guerra <WOSS@guerra-tlc.com>
  */
 
+/**
+ * @file woss-time-reference.cc
+ * @brief Implementation of the WossTimeReference class
+ */
+
 #ifdef NS3_WOSS_SUPPORT
 
 #include <ns3/simulator.h>

@@ -18,6 +18,11 @@
  * Author: Federico Guerra <WOSS@guerra-tlc.com>
  */
 
+/**
+ * @file woss-position-allocator.cc
+ * @brief Implementation of the Woss position allocator classes
+ */
+
 #ifdef NS3_WOSS_SUPPORT
 
 #include "woss-position-allocator.h"

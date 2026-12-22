@@ -16,11 +16,16 @@
  * Author: Federico Guerra <WOSS@guerra-tlc.com>
  */
 
+/**
+ * @file woss.h
+ * @brief Doxygen group definition for the woss-ns3 module
+ */
+
 #ifndef WOSS_H
 #define WOSS_H
 
 /**
- * \defgroup woss WOSS Integration Framework
+ * @defgroup woss WOSS Integration Framework
  *
  * This section documents the API of the ns-3 WOSS module.
  */

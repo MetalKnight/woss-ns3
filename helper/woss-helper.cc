@@ -18,6 +18,11 @@
  * Author: Federico Guerra <WOSS@guerra-tlc.com>
  */
 
+/**
+ * @file woss-helper.cc
+ * @brief Implementation of the WossHelper class
+ */
+
 #ifdef NS3_WOSS_SUPPORT
 
 #include "woss-helper.h"

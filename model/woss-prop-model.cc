@@ -18,6 +18,11 @@
  * Author: Federico Guerra <WOSS@guerra-tlc.com>
  */
 
+/**
+ * @file woss-prop-model.cc
+ * @brief Implementation of the WossPropModel class
+ */
+
 #ifdef NS3_WOSS_SUPPORT
 
 #include "ns3/woss-prop-model.h"

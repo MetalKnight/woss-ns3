@@ -18,6 +18,11 @@
  * Author: Federico Guerra <WOSS@guerra-tlc.com>
  */
 
+/**
+ * @file woss-time-reference.h
+ * @brief Wrapper class for woss::TimeReference
+ */
+
 #ifdef NS3_WOSS_SUPPORT
 
 #ifndef WOSS_TIME_REFERENCE_H
@@ -30,9 +35,9 @@
 namespace ns3 {
 
 /**
-* \class WossTimeReference
+* @class WossTimeReference
 *
-* \brief Wrapper class for woss::TimeReference
+* @brief Wrapper class for woss::TimeReference
 *
 * the class woss::TimeReference wraps the NS3 scheduler clock into the WOSS framework
 * and it is used as a simulation time reference.
@@ -47,7 +52,7 @@ public:
 
   /**
    * returns the current NS3 time in seconds represented as a double.
-   * \returns the current NS3 time in seconds in double representation
+   * @return the current NS3 time in seconds in double representation
    */
   virtual double getTimeReference () const override;
 

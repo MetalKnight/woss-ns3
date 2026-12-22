@@ -18,6 +18,11 @@
  * Author: Federico Guerra <WOSS@guerra-tlc.com>
  */
 
+/**
+ * @file woss-waypoint-mobility-model.cc
+ * @brief Implementation of the WossWaypointMobilityModel class
+ */
+
 #ifdef NS3_WOSS_SUPPORT
 
 #include <coordinates-definitions.h>

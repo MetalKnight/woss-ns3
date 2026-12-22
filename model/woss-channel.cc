@@ -18,6 +18,11 @@
  * Author: Federico Guerra <WOSS@guerra-tlc.com>
  */
 
+/**
+ * @file woss-channel.cc
+ * @brief Implementation of the WossChannel class
+ */
+
 #ifdef NS3_WOSS_SUPPORT
 
 #include "ns3/object.h"

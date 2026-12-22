@@ -34,7 +34,6 @@ CXXFLAGS="-Wno-unused-variable" ./ns3 configure --enable-examples --enable-tests
 ## Conventions (new code)
 - ns-3 style guide: `doc/contributing/source/coding-style.rst`, `.clang-format`; no Unicode symbols/arrows in comments or Doxygen (use ASCII equivalents); judicious comments; NS_LOG_* logging conventions (`doc/manual/source/logging-asserts.rst`).
 - Doxygen: `@` tags (`@param`, `@return`, `@brief`, `@see`, `@defgroup`, `@ingroup tests`); C-style `/** ... */`; `///<` for inline members.
-- Legacy note: existing woss-ns3 headers use `\` tags (`\ingroup`, `\class`, `\brief`, `\param`, `\return`) - do not mass-convert; new code uses `@`.
 - Attributes: named `Woss*`, description single lower-case sentence no trailing period, defaults via `WH_*` macros in `woss-helper.cc`.
 - Error convention: `NS_LOG_ERROR` + return value (no exceptions); `NS_FATAL_ERROR` for unrecoverable state.
 - Commit rules (ns-3): present tense imperative; module list (`woss-ns3: ...`); 72-char first line; `(fixes #issue)` after module list; avoid body unless needed.

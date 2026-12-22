@@ -18,6 +18,11 @@
  * Author: Federico Guerra <WOSS@guerra-tlc.com>
  */
 
+/**
+ * @file woss-location.h
+ * @brief Wrapper class for woss::Location
+ */
+
 #ifdef NS3_WOSS_SUPPORT
 
 #ifndef WOSS_LOCATION_H
@@ -31,7 +36,7 @@
 namespace ns3 {
 
 /**
-* \class WossLocation
+* @class WossLocation
 *
 * Wrapper class for woss::Location. woss::Location embeds the concept of
 * node position and mobility into the WOSS framework.
@@ -41,7 +46,7 @@ class WossLocation : public woss::Location
 
 public:
   /**
-   * \param model underlying ns3::MobilityModel
+   * @param model underlying ns3::MobilityModel
    */
   WossLocation (Ptr<MobilityModel> model = nullptr);
 
@@ -51,7 +56,7 @@ public:
    * This is the main function called by the WOSS framework in order to get
        * the node's current position.
    *
-   * \returns converts the underlying MobilityModel::GetPosition()
+   * @return converts the underlying MobilityModel::GetPosition()
    * into a woss::CoordZ object
    */
   virtual woss::CoordZ getLocation () override;

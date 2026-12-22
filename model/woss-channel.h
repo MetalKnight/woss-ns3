@@ -18,6 +18,11 @@
  * Author: Federico Guerra <WOSS@guerra-tlc.com>
  */
 
+/**
+ * @file woss-channel.h
+ * @brief Channel class that computes the received power and the transmission delay
+ */
+
 #ifdef NS3_WOSS_SUPPORT
 
 #ifndef WOSS_CHANNEL_H
@@ -30,9 +35,9 @@
 namespace ns3 {
 
 /**
- * \ingroup WOSS
- * \class WossChannel
- * \brief Channel class that computes the received power and the transmission delay
+ * @ingroup woss
+ * @class WossChannel
+ * @brief Channel class that computes the received power and the transmission delay
  *
  * the WossChannel class computes the received power and the transmission delay by manipulating
  * the UanPdp object returned by the associated WossPropModel object.
@@ -45,15 +50,15 @@ public:
 
   /**
    * Register this type.
-   * \return The object TypeId.
+   * @return The object TypeId.
    */
   static TypeId GetTypeId ();
 
   /**
-   * \param src Transducer transmitting packet
-   * \param packet Packet to be transmitted
-   * \param txPowerDb Transmission power in dB
-   * \param txmode UanTxMode defining modulation of transmitted packet
+   * @param src Transducer transmitting packet
+   * @param packet Packet to be transmitted
+   * @param txPowerDb Transmission power in dB
+   * @param txmode UanTxMode defining modulation of transmitted packet
    * Sends a packet out on the channel
    */
   virtual void TxPacket  (Ptr<UanTransducer> src, Ptr<Packet> packet, double txPowerDb,

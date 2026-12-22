@@ -18,6 +18,11 @@
  * Author: Federico Guerra <WOSS@guerra-tlc.com>
  */
 
+/**
+ * @file woss-location.cc
+ * @brief Implementation of the WossLocation class
+ */
+
 #ifdef NS3_WOSS_SUPPORT
 
 #include "ns3/mobility-model.h"

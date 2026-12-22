@@ -18,6 +18,11 @@
  * Author: Federico Guerra <WOSS@guerra-tlc.com>
  */
 
+/**
+ * @file woss-waypoint-mobility-model.h
+ * @brief Waypoint mobility model with geographic coordinates
+ */
+
 #ifdef NS3_WOSS_SUPPORT
 
 #ifndef WOSS_WAYPOINT_MOBILITY_MODEL_H
@@ -30,22 +35,22 @@
 namespace ns3 {
 
 /**
- * \ingroup WOSS
- * \brief Waypoint mobility model with geographic coordinates.
+ * @ingroup woss
+ * @brief Waypoint mobility model with geographic coordinates.
  *
  * The underlying model implements a waypoint mobility model with geographic coordinates.
  * The waypoint must be given in cartesian coordinates and will be automatically converted into
  * geographic coordinates by the class.
  * To convert the waypoints from geographic coordinates to cartesian coordinates please use the
  * helper function.
- * \see ns3::WossHelper
+ * @see ns3::WossHelper
  */
 class WossWaypointMobilityModel : public WaypointMobilityModel
 {
 public:
   /**
    * Register this type.
-   * \return The object TypeId.
+   * @return The object TypeId.
    */
   static TypeId GetTypeId (void);
 

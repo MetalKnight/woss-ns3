@@ -18,6 +18,11 @@
  * Author: Federico Guerra <WOSS@guerra-tlc.com>
  */
 
+/**
+ * @file woss-helper.h
+ * @brief Helper class that configures the WOSS framework
+ */
+
 #ifdef NS3_WOSS_SUPPORT
 
 #ifndef WOSS_HELPER_H
@@ -62,7 +67,7 @@
 namespace ns3 {
 
 /**
- * \ingroup WOSS
+ * @ingroup woss
  *
  * wrapper class for the attribute system
  */
@@ -71,9 +76,9 @@ class WossSimTime : public woss::SimTime
 };
 
 /**
- * \ingroup WOSS
+ * @ingroup woss
  *
- * \brief Helper class that configures the WOSS framework
+ * @brief Helper class that configures the WOSS framework
  *
  * The WOSS custom databases (altimetry, bathymetry, sediment and SSP) allow the user to define the validity of the input value over complex polygons.
  * The geometry is based on:
@@ -117,7 +122,7 @@ public:
   static TypeId GetTypeId (void);
 
   /**
-   * \param wossPropModel the WossPropModel instance. the WossHelper class will
+   * @param wossPropModel the WossPropModel instance. the WossHelper class will
    * automatically initialize all the needed connections.
    */
   void Initialize (Ptr<WossPropModel> wossPropModel);
@@ -126,35 +131,35 @@ public:
   /**
    * Bounds a woss::CustomAngles object to a node pair (transmitter - receiver). A woss::CustomAngles defines the minimum
    * and maximum vertical angles to be used by the acoustic channel simulator
-   * \param angles the woss::CustomAngles reference
-   * \param tx the transmitter
-   * \param rx the receiver
-   * \returns true if successful, false otherwise
+   * @param angles the woss::CustomAngles reference
+   * @param tx the transmitter
+   * @param rx the receiver
+   * @return true if successful, false otherwise
    */
   bool SetAngles ( const woss::CustomAngles &angles, Ptr<MobilityModel> tx = nullptr, Ptr<MobilityModel> rx = nullptr );
 
   /**
    * Converts a std::string into a woss::CustomAngles object and bounds it to a node pair
-   * \param angleString decimal degrees syntax = min|max
-   * \param angles the woss::CustomAngles reference
-   * \param tx the transmitter
-   * \param rx the receiver
-   * \returns true if successful, false otherwise
+   * @param angleString decimal degrees syntax = min|max
+   * @param angles the woss::CustomAngles reference
+   * @param tx the transmitter
+   * @param rx the receiver
+   * @return true if successful, false otherwise
    */
   bool SetAngles (const std::string &angleString, Ptr<MobilityModel> tx = nullptr, Ptr<MobilityModel> rx = nullptr );
 
   /**
    * Returns the woss::CustomAngles associated to the given transmitter and receiver pair.
-   * \param tx the transmitter
-   * \param rx the receiver
-   * \returns a valid woss::CustomAngles if the tx-rx pair is found, not valid object otherwise.
+   * @param tx the transmitter
+   * @param rx the receiver
+   * @return a valid woss::CustomAngles if the tx-rx pair is found, not valid object otherwise.
    */
   woss::CustomAngles GetAngles ( Ptr<MobilityModel> tx = nullptr, Ptr<MobilityModel> rx = nullptr ) const;
 
   /**
    * Erases the woss::CustomAngles associated to the given transmitter and receiver pair.
-   * \param tx the transmitter
-   * \param rx the receiver
+   * @param tx the transmitter
+   * @param rx the receiver
    */
   void EraseAngles ( Ptr<MobilityModel> tx = nullptr, Ptr<MobilityModel> rx = nullptr );
 
@@ -164,18 +169,18 @@ public:
    * Exactly one of tx/rx may not be nullptr: the BellhopCreator 3D setters only
    * provide all-locations and (tx, rx) CoordZ overloads, so a single-sided call
    * is an error.
-   * \param value minimum receiver bearing angle [dec degrees]
-   * \param tx transmitter mobility model (nullptr = all locations)
-   * \param rx receiver mobility model (nullptr = all locations)
-   * \returns true on success, false if exactly one of tx/rx is non-null
+   * @param value minimum receiver bearing angle [dec degrees]
+   * @param tx transmitter mobility model (nullptr = all locations)
+   * @param rx receiver mobility model (nullptr = all locations)
+   * @return true on success, false if exactly one of tx/rx is non-null
    */
   bool SetMinThetaRx3D ( double value, Ptr<MobilityModel> tx = nullptr, Ptr<MobilityModel> rx = nullptr );
 
   /**
    * Erases the minimum 3D receiver bearing angle [dec degrees] for all locations
    * (tx == nullptr && rx == nullptr) or for the given transmitter/receiver pair.
-   * \param tx transmitter mobility model (nullptr = all locations)
-   * \param rx receiver mobility model (nullptr = all locations)
+   * @param tx transmitter mobility model (nullptr = all locations)
+   * @param rx receiver mobility model (nullptr = all locations)
    */
   void EraseMinThetaRx3D ( Ptr<MobilityModel> tx = nullptr, Ptr<MobilityModel> rx = nullptr );
 
@@ -185,18 +190,18 @@ public:
    * Exactly one of tx/rx may not be nullptr: the BellhopCreator 3D setters only
    * provide all-locations and (tx, rx) CoordZ overloads, so a single-sided call
    * is an error.
-   * \param value maximum receiver bearing angle [dec degrees]
-   * \param tx transmitter mobility model (nullptr = all locations)
-   * \param rx receiver mobility model (nullptr = all locations)
-   * \returns true on success, false if exactly one of tx/rx is non-null
+   * @param value maximum receiver bearing angle [dec degrees]
+   * @param tx transmitter mobility model (nullptr = all locations)
+   * @param rx receiver mobility model (nullptr = all locations)
+   * @return true on success, false if exactly one of tx/rx is non-null
    */
   bool SetMaxThetaRx3D ( double value, Ptr<MobilityModel> tx = nullptr, Ptr<MobilityModel> rx = nullptr );
 
   /**
    * Erases the maximum 3D receiver bearing angle [dec degrees] for all locations
    * (tx == nullptr && rx == nullptr) or for the given transmitter/receiver pair.
-   * \param tx transmitter mobility model (nullptr = all locations)
-   * \param rx receiver mobility model (nullptr = all locations)
+   * @param tx transmitter mobility model (nullptr = all locations)
+   * @param rx receiver mobility model (nullptr = all locations)
    */
   void EraseMaxThetaRx3D ( Ptr<MobilityModel> tx = nullptr, Ptr<MobilityModel> rx = nullptr );
 
@@ -206,18 +211,18 @@ public:
    * Exactly one of tx/rx may not be nullptr: the BellhopCreator 3D setters only
    * provide all-locations and (tx, rx) CoordZ overloads, so a single-sided call
    * is an error. A positive even value is rounded up to the next odd value.
-   * \param value total receiver bearing angle steps (positive, odd)
-   * \param tx transmitter mobility model (nullptr = all locations)
-   * \param rx receiver mobility model (nullptr = all locations)
-   * \returns true on success, false if exactly one of tx/rx is non-null
+   * @param value total receiver bearing angle steps (positive, odd)
+   * @param tx transmitter mobility model (nullptr = all locations)
+   * @param rx receiver mobility model (nullptr = all locations)
+   * @return true on success, false if exactly one of tx/rx is non-null
    */
   bool SetThetaStepsRx3D ( int value, Ptr<MobilityModel> tx = nullptr, Ptr<MobilityModel> rx = nullptr );
 
   /**
    * Erases the total 3D receiver bearing angle steps for all locations
    * (tx == nullptr && rx == nullptr) or for the given transmitter/receiver pair.
-   * \param tx transmitter mobility model (nullptr = all locations)
-   * \param rx receiver mobility model (nullptr = all locations)
+   * @param tx transmitter mobility model (nullptr = all locations)
+   * @param rx receiver mobility model (nullptr = all locations)
    */
   void EraseThetaStepsRx3D ( Ptr<MobilityModel> tx = nullptr, Ptr<MobilityModel> rx = nullptr );
 
@@ -227,18 +232,18 @@ public:
    * Exactly one of tx/rx may not be nullptr: the BellhopCreator 3D setters only
    * provide all-locations and (tx, rx) CoordZ overloads, so a single-sided call
    * is an error.
-   * \param value minimum transmitter take-off angle [dec degrees]
-   * \param tx transmitter mobility model (nullptr = all locations)
-   * \param rx receiver mobility model (nullptr = all locations)
-   * \returns true on success, false if exactly one of tx/rx is non-null
+   * @param value minimum transmitter take-off angle [dec degrees]
+   * @param tx transmitter mobility model (nullptr = all locations)
+   * @param rx receiver mobility model (nullptr = all locations)
+   * @return true on success, false if exactly one of tx/rx is non-null
    */
   bool SetMinBetaTx3D ( double value, Ptr<MobilityModel> tx = nullptr, Ptr<MobilityModel> rx = nullptr );
 
   /**
    * Erases the minimum 3D transmitter take-off angle [dec degrees] for all locations
    * (tx == nullptr && rx == nullptr) or for the given transmitter/receiver pair.
-   * \param tx transmitter mobility model (nullptr = all locations)
-   * \param rx receiver mobility model (nullptr = all locations)
+   * @param tx transmitter mobility model (nullptr = all locations)
+   * @param rx receiver mobility model (nullptr = all locations)
    */
   void EraseMinBetaTx3D ( Ptr<MobilityModel> tx = nullptr, Ptr<MobilityModel> rx = nullptr );
 
@@ -248,18 +253,18 @@ public:
    * Exactly one of tx/rx may not be nullptr: the BellhopCreator 3D setters only
    * provide all-locations and (tx, rx) CoordZ overloads, so a single-sided call
    * is an error.
-   * \param value maximum transmitter take-off angle [dec degrees]
-   * \param tx transmitter mobility model (nullptr = all locations)
-   * \param rx receiver mobility model (nullptr = all locations)
-   * \returns true on success, false if exactly one of tx/rx is non-null
+   * @param value maximum transmitter take-off angle [dec degrees]
+   * @param tx transmitter mobility model (nullptr = all locations)
+   * @param rx receiver mobility model (nullptr = all locations)
+   * @return true on success, false if exactly one of tx/rx is non-null
    */
   bool SetMaxBetaTx3D ( double value, Ptr<MobilityModel> tx = nullptr, Ptr<MobilityModel> rx = nullptr );
 
   /**
    * Erases the maximum 3D transmitter take-off angle [dec degrees] for all locations
    * (tx == nullptr && rx == nullptr) or for the given transmitter/receiver pair.
-   * \param tx transmitter mobility model (nullptr = all locations)
-   * \param rx receiver mobility model (nullptr = all locations)
+   * @param tx transmitter mobility model (nullptr = all locations)
+   * @param rx receiver mobility model (nullptr = all locations)
    */
   void EraseMaxBetaTx3D ( Ptr<MobilityModel> tx = nullptr, Ptr<MobilityModel> rx = nullptr );
 
@@ -269,18 +274,18 @@ public:
    * Exactly one of tx/rx may not be nullptr: the BellhopCreator 3D setters only
    * provide all-locations and (tx, rx) CoordZ overloads, so a single-sided call
    * is an error. A positive even value is rounded up to the next odd value.
-   * \param value total transmitter take-off angle steps (positive, odd)
-   * \param tx transmitter mobility model (nullptr = all locations)
-   * \param rx receiver mobility model (nullptr = all locations)
-   * \returns true on success, false if exactly one of tx/rx is non-null
+   * @param value total transmitter take-off angle steps (positive, odd)
+   * @param tx transmitter mobility model (nullptr = all locations)
+   * @param rx receiver mobility model (nullptr = all locations)
+   * @return true on success, false if exactly one of tx/rx is non-null
    */
   bool SetBetaStepsTx3D ( int value, Ptr<MobilityModel> tx = nullptr, Ptr<MobilityModel> rx = nullptr );
 
   /**
    * Erases the total 3D transmitter take-off angle steps for all locations
    * (tx == nullptr && rx == nullptr) or for the given transmitter/receiver pair.
-   * \param tx transmitter mobility model (nullptr = all locations)
-   * \param rx receiver mobility model (nullptr = all locations)
+   * @param tx transmitter mobility model (nullptr = all locations)
+   * @param rx receiver mobility model (nullptr = all locations)
    */
   void EraseBetaStepsTx3D ( Ptr<MobilityModel> tx = nullptr, Ptr<MobilityModel> rx = nullptr );
 
@@ -290,18 +295,18 @@ public:
    * may not be nullptr: the BellhopCreator 3D setters only provide
    * all-locations and (tx, rx) CoordZ overloads, so a single-sided call is an
    * error. -1.0 means automatic (1.1 * tx-rx great circle distance).
-   * \param value 3D box x extent [km], -1.0 = automatic
-   * \param tx transmitter mobility model (nullptr = all locations)
-   * \param rx receiver mobility model (nullptr = all locations)
-   * \returns true on success, false if exactly one of tx/rx is non-null
+   * @param value 3D box x extent [km], -1.0 = automatic
+   * @param tx transmitter mobility model (nullptr = all locations)
+   * @param rx receiver mobility model (nullptr = all locations)
+   * @return true on success, false if exactly one of tx/rx is non-null
    */
   bool SetBoxX3D ( double value, Ptr<MobilityModel> tx = nullptr, Ptr<MobilityModel> rx = nullptr );
 
   /**
    * Erases the 3D box x extent [km] for all locations (tx == nullptr && rx ==
    * nullptr) or for the given transmitter/receiver pair.
-   * \param tx transmitter mobility model (nullptr = all locations)
-   * \param rx receiver mobility model (nullptr = all locations)
+   * @param tx transmitter mobility model (nullptr = all locations)
+   * @param rx receiver mobility model (nullptr = all locations)
    */
   void EraseBoxX3D ( Ptr<MobilityModel> tx = nullptr, Ptr<MobilityModel> rx = nullptr );
 
@@ -311,18 +316,18 @@ public:
    * may not be nullptr: the BellhopCreator 3D setters only provide
    * all-locations and (tx, rx) CoordZ overloads, so a single-sided call is an
    * error. -1.0 means automatic (y range / 2).
-   * \param value 3D box y extent [km], -1.0 = automatic
-   * \param tx transmitter mobility model (nullptr = all locations)
-   * \param rx receiver mobility model (nullptr = all locations)
-   * \returns true on success, false if exactly one of tx/rx is non-null
+   * @param value 3D box y extent [km], -1.0 = automatic
+   * @param tx transmitter mobility model (nullptr = all locations)
+   * @param rx receiver mobility model (nullptr = all locations)
+   * @return true on success, false if exactly one of tx/rx is non-null
    */
   bool SetBoxY3D ( double value, Ptr<MobilityModel> tx = nullptr, Ptr<MobilityModel> rx = nullptr );
 
   /**
    * Erases the 3D box y extent [km] for all locations (tx == nullptr && rx ==
    * nullptr) or for the given transmitter/receiver pair.
-   * \param tx transmitter mobility model (nullptr = all locations)
-   * \param rx receiver mobility model (nullptr = all locations)
+   * @param tx transmitter mobility model (nullptr = all locations)
+   * @param rx receiver mobility model (nullptr = all locations)
    */
   void EraseBoxY3D ( Ptr<MobilityModel> tx = nullptr, Ptr<MobilityModel> rx = nullptr );
 
@@ -332,18 +337,18 @@ public:
    * pair. Exactly one of tx/rx may not be nullptr: the BellhopCreator 3D
    * setters only provide all-locations and (tx, rx) CoordZ overloads, so a
    * single-sided call is an error. -1.0 means automatic (beam-spread driven).
-   * \param value 3D environmental data grid y extent [m], -1.0 = automatic
-   * \param tx transmitter mobility model (nullptr = all locations)
-   * \param rx receiver mobility model (nullptr = all locations)
-   * \returns true on success, false if exactly one of tx/rx is non-null
+   * @param value 3D environmental data grid y extent [m], -1.0 = automatic
+   * @param tx transmitter mobility model (nullptr = all locations)
+   * @param rx receiver mobility model (nullptr = all locations)
+   * @return true on success, false if exactly one of tx/rx is non-null
    */
   bool SetYRange3D ( double value, Ptr<MobilityModel> tx = nullptr, Ptr<MobilityModel> rx = nullptr );
 
   /**
    * Erases the 3D environmental data grid y extent [m] for all locations
    * (tx == nullptr && rx == nullptr) or for the given transmitter/receiver pair.
-   * \param tx transmitter mobility model (nullptr = all locations)
-   * \param rx receiver mobility model (nullptr = all locations)
+   * @param tx transmitter mobility model (nullptr = all locations)
+   * @param rx receiver mobility model (nullptr = all locations)
    */
   void EraseYRange3D ( Ptr<MobilityModel> tx = nullptr, Ptr<MobilityModel> rx = nullptr );
 
@@ -354,18 +359,18 @@ public:
    * setters only provide all-locations and (tx, rx) CoordZ overloads, so a
    * single-sided call is an error. A positive even value is rounded up to the
    * next odd value.
-   * \param value 3D environmental data grid y number of steps (positive, odd)
-   * \param tx transmitter mobility model (nullptr = all locations)
-   * \param rx receiver mobility model (nullptr = all locations)
-   * \returns true on success, false if exactly one of tx/rx is non-null
+   * @param value 3D environmental data grid y number of steps (positive, odd)
+   * @param tx transmitter mobility model (nullptr = all locations)
+   * @param rx receiver mobility model (nullptr = all locations)
+   * @return true on success, false if exactly one of tx/rx is non-null
    */
   bool SetYSteps3D ( int value, Ptr<MobilityModel> tx = nullptr, Ptr<MobilityModel> rx = nullptr );
 
   /**
    * Erases the 3D environmental data grid y number of steps for all locations
    * (tx == nullptr && rx == nullptr) or for the given transmitter/receiver pair.
-   * \param tx transmitter mobility model (nullptr = all locations)
-   * \param rx receiver mobility model (nullptr = all locations)
+   * @param tx transmitter mobility model (nullptr = all locations)
+   * @param rx receiver mobility model (nullptr = all locations)
    */
   void EraseYSteps3D ( Ptr<MobilityModel> tx = nullptr, Ptr<MobilityModel> rx = nullptr );
 
@@ -376,26 +381,26 @@ public:
    * b) Sound Pressure Level
    * c) vertical beam pattern
    * The type name is used by the WOSS framework as a lookup name
-   * \param typeName transducer type name
-   * \param fileName path to file
-   * \returns true if successful, false otherwise
+   * @param typeName transducer type name
+   * @param fileName path to file
+   * @return true if successful, false otherwise
    */
   bool ImportTransducerAscii (const std::string &typeName, const std::string &fileName);
 
   /**
    * Imports a custom woss::Transducer (described by a file in binary format) and bounds it to its type name.
-   * \param typeName transducer type name
-   * \param fileName path to file
-   * \returns true if successful, false otherwise
+   * @param typeName transducer type name
+   * @param fileName path to file
+   * @return true if successful, false otherwise
    */
   bool ImportTransducerBinary (const std::string &typeName, const std::string &fileName);
 
   /**
    * Bounds a woss::CustomTransducer to a node pair (transmitter - receiver)
-   * \param type woss::CustomTransducer object
-   * \param tx the transmitter
-   * \param rx the receiver
-   * \returns true if successful, false otherwise
+   * @param type woss::CustomTransducer object
+   * @param tx the transmitter
+   * @param rx the receiver
+   * @return true if successful, false otherwise
    */
   bool SetCustomTransducer ( const woss::CustomTransducer &type, Ptr<MobilityModel> tx = nullptr, Ptr<MobilityModel> rx = nullptr );
 
@@ -407,25 +412,25 @@ public:
    * c) the beam pattern vertical angle offset
    * d) the beam pattern horizontal angle offset
    * e) beam pattern value modifiers
-   * \param transducerString type-name|bearing|vertical_rotation|horizontal_rotation|multiplier|additive
-   * \param tx the transmitter
-   * \param rx the receiver
-   * \returns true if successful, false otherwise
+   * @param transducerString type-name|bearing|vertical_rotation|horizontal_rotation|multiplier|additive
+   * @param tx the transmitter
+   * @param rx the receiver
+   * @return true if successful, false otherwise
    */
   bool SetCustomTransducer ( const std::string &transducerString, Ptr<MobilityModel> tx = nullptr, Ptr<MobilityModel> rx = nullptr );
 
   /**
    * Returns the woss::CustomTransducer associated to the given transmitter and receiver pair.
-   * \param tx the transmitter
-   * \param rx the receiver
-   * \returns a valid woss::CustomTransducer if the tx-rx pair is found, not valid object otherwise.
+   * @param tx the transmitter
+   * @param rx the receiver
+   * @return a valid woss::CustomTransducer if the tx-rx pair is found, not valid object otherwise.
    */
   woss::CustomTransducer GetCustomTransducer ( Ptr<MobilityModel> tx = nullptr, Ptr<MobilityModel> rx = nullptr ) const;
 
   /**
    * Erases the woss::CustomTransducer associated to the given transmitter and receiver pair.
-   * \param tx the transmitter
-   * \param rx the receiver
+   * @param tx the transmitter
+   * @param rx the receiver
    */
   void EraseCustomTransducer ( Ptr<MobilityModel> tx = nullptr, Ptr<MobilityModel> rx = nullptr );
 
@@ -433,11 +438,11 @@ public:
    * Imports a custom woss::Altimetry and binds it to the designed space geometry.
    * A woss::Altimetry allows the user to simulate a custom sea surface wave function.
    * @see WossHelper for help on how to define a valid geometry
-   * \param altimetry a pointer the input woss::Altimetry
-   * \param txCoord the geometry originating geographical coordinates
-   * \param bearing the geometry bearing [radians]
-   * \param range the geometry range
-   * \returns true if successful, false otherwise
+   * @param altimetry a pointer the input woss::Altimetry
+   * @param txCoord the geometry originating geographical coordinates
+   * @param bearing the geometry bearing [radians]
+   * @param range the geometry range
+   * @return true if successful, false otherwise
    */
   bool SetCustomAltimetry ( const woss::Altimetry& altimetry, const woss::Coord& txCoord = WOSS_HELPER_ALL_COORDS (Altimetry),
                             double bearing = WOSS_HELPER_ALL_BEARINGS (Altimetry),
@@ -445,10 +450,10 @@ public:
 
   /**
    * Returns the woss::Altimetry associated to the given input geometry.
-   * \param txCoord the geometry originating geographical coordinates
-   * \param bearing the geometry bearing [radians]
-   * \param range the geometry range
-   * \returns a valid woss::Altimetry pointer if found, nullptr otherwise
+   * @param txCoord the geometry originating geographical coordinates
+   * @param bearing the geometry bearing [radians]
+   * @param range the geometry range
+   * @return a valid woss::Altimetry pointer if found, nullptr otherwise
    */
   std::unique_ptr<woss::Altimetry> GetCustomAltimetry ( const woss::Coord& txCoord = WOSS_HELPER_ALL_COORDS (Altimetry),
                                         double bearing = WOSS_HELPER_ALL_BEARINGS (Altimetry),
@@ -456,9 +461,9 @@ public:
 
   /**
    * Erases the woss::Altimetry associated to the given input geometry.
-   * \param txCoord the geometry originating geographical coordinates
-   * \param bearing the geometry bearing [radians]
-   * \param range the geometry range
+   * @param txCoord the geometry originating geographical coordinates
+   * @param bearing the geometry bearing [radians]
+   * @param range the geometry range
    */
   void EraseCustomAltimetry ( const woss::Coord& txCoord = WOSS_HELPER_ALL_COORDS (Altimetry),
                               double bearing = WOSS_HELPER_ALL_BEARINGS (Altimetry),
@@ -467,11 +472,11 @@ public:
   /**
    * Sets a custom altimetry value [m] (stored as a Bathymetry value) and binds
    * it to the designed space geometry.
-   * \param altimetry the altimetry value [m]
-   * \param txCoord the geometry originating geographical coordinates
-   * \param bearing the geometry bearing [dec degrees]
-   * \param range the geometry range [m]
-   * \returns true on success
+   * @param altimetry the altimetry value [m]
+   * @param txCoord the geometry originating geographical coordinates
+   * @param bearing the geometry bearing [dec degrees]
+   * @param range the geometry range [m]
+   * @return true on success
    */
   bool SetCustomAltimetryVal ( const woss::Bathymetry& altimetry, const woss::Coord& txCoord = WOSS_HELPER_ALL_COORDS (AltimetryVal),
                                double bearing = WOSS_HELPER_ALL_BEARINGS (AltimetryVal),
@@ -480,20 +485,20 @@ public:
   /**
    * Reads the input string and stores each custom altimetry value [m].
    * Syntax: total_ranges|range_1[m]|alt_1[m]|...|range_final[m]|alt_final[m].
-   * \param altimLine altimetry line in string format
-   * \param txCoord the geometry originating geographical coordinates
-   * \param bearing the geometry bearing [dec degrees]
-   * \returns true on success
+   * @param altimLine altimetry line in string format
+   * @param txCoord the geometry originating geographical coordinates
+   * @param bearing the geometry bearing [dec degrees]
+   * @return true on success
    */
   bool SetCustomAltimetryVal ( const std::string& altimLine, const woss::Coord& txCoord = WOSS_HELPER_ALL_COORDS (AltimetryVal),
                                double bearing = WOSS_HELPER_ALL_BEARINGS (AltimetryVal) );
 
   /**
    * Gets the custom altimetry value [m] stored at the given geometry.
-   * \param txCoord the geometry originating geographical coordinates
-   * \param bearing the geometry bearing [dec degrees]
-   * \param range the geometry range [m]
-   * \returns the stored value [m], or a default Bathymetry (0.0) when not found
+   * @param txCoord the geometry originating geographical coordinates
+   * @param bearing the geometry bearing [dec degrees]
+   * @param range the geometry range [m]
+   * @return the stored value [m], or a default Bathymetry (0.0) when not found
    */
   woss::Bathymetry GetCustomAltimetryVal ( const woss::Coord& txCoord = WOSS_HELPER_ALL_COORDS (AltimetryVal),
                                double bearing = WOSS_HELPER_ALL_BEARINGS (AltimetryVal),
@@ -501,9 +506,9 @@ public:
 
   /**
    * Erases the custom altimetry value [m] associated to the given input geometry.
-   * \param txCoord the geometry originating geographical coordinates
-   * \param bearing the geometry bearing [dec degrees]
-   * \param range the geometry range [m]
+   * @param txCoord the geometry originating geographical coordinates
+   * @param bearing the geometry bearing [dec degrees]
+   * @param range the geometry range [m]
    */
   void EraseCustomAltimetryVal ( const woss::Coord& txCoord = WOSS_HELPER_ALL_COORDS (AltimetryVal),
                                double bearing = WOSS_HELPER_ALL_BEARINGS (AltimetryVal),
@@ -512,10 +517,10 @@ public:
   /**
    * Imports custom altimetry values [m] from a text file with one
    * "range altimetry" pair per line, and binds them to the designed geometry.
-   * \param altimetryFileName path to the input file
-   * \param txCoord the geometry originating geographical coordinates
-   * \param bearing the geometry bearing [dec degrees]
-   * \returns true on success
+   * @param altimetryFileName path to the input file
+   * @param txCoord the geometry originating geographical coordinates
+   * @param bearing the geometry bearing [dec degrees]
+   * @return true on success
    */
   bool ImportCustomAltimetry ( const std::string& altimetryFileName, const woss::Coord& txCoord = WOSS_HELPER_ALL_COORDS (AltimetryVal),
                                double bearing = WOSS_HELPER_ALL_BEARINGS (AltimetryVal) );
@@ -533,13 +538,13 @@ public:
 
   /**
    * Converts the input :std::string into a woss::Sediment object and binds it to the designed geometry.
-   * \param sediment_string SSP in string format. syntax:
+   * @param sediment_string SSP in string format. syntax:
    *  - Sed_typename|SSP[m/s]|vel_c[m/s]|vel_s[m/s]|dens[g/cm^3]|att_c[db/wavelength]|att_s[db/wavelength]|bottom_depth[m]
-   * \param txCoord the geometry originating geographical coordinates
-   * \param bearing the geometry bearing [radians]
-   * \param range the geometry range
+   * @param txCoord the geometry originating geographical coordinates
+   * @param bearing the geometry bearing [radians]
+   * @param range the geometry range
    * @param req_type sediment layer to configure (bottom or top)
-   * \returns true if successful, false otherwise
+   * @return true if successful, false otherwise
    */
   bool SetCustomSediment ( const std::string &sediment_string, const woss::Coord& txCoord = WOSS_HELPER_ALL_COORDS (Sediment),
                            double bearing = WOSS_HELPER_ALL_BEARINGS (Sediment),
@@ -548,11 +553,11 @@ public:
 
   /**
    * Returns a pointer to the woss::Sediment associated to the given input geometry.
-   * \param txCoord the geometry originating geographical coordinates
-   * \param bearing the geometry bearing [radians]
-   * \param range the geometry range
+   * @param txCoord the geometry originating geographical coordinates
+   * @param bearing the geometry bearing [radians]
+   * @param range the geometry range
    * @param req_type sediment layer to configure (bottom or top)
-   * \returns a valid woss::Sediment pointer if found, nullptr otherwise
+   * @return a valid woss::Sediment pointer if found, nullptr otherwise
    */
   std::unique_ptr<woss::Sediment> GetCustomSediment ( const woss::Coord& txCoord = WOSS_HELPER_ALL_COORDS (Sediment),
                                       double bearing = WOSS_HELPER_ALL_BEARINGS (Sediment),
@@ -561,9 +566,9 @@ public:
 
   /**
    * Erases the woss::Sediment associated to the given input geometry.
-   * \param txCoord the geometry originating geographical coordinates
-   * \param bearing the geometry bearing [radians]
-   * \param range the geometry range
+   * @param txCoord the geometry originating geographical coordinates
+   * @param bearing the geometry bearing [radians]
+   * @param range the geometry range
    * @param req_type sediment layer to configure (bottom or top)
    */
   void EraseCustomSediment ( const woss::Coord& txCoord = WOSS_HELPER_ALL_COORDS (Sediment),
@@ -578,11 +583,11 @@ public:
    * The @param time_value allows the user to simulate a woss::SSP with time evolution.
    * A SSP usually evolves during the day (day/night) and during the months (seasonal evolution)
    * @see WossHelper for help on how to define a valid geometry
-   * \param txCoord the geometry originating geographical coordinates
-   * \param bearing the geometry bearing [radians]
-   * \param range the geometry range
-   * \param time_value the geometry time evolution step
-   * \returns true if successful, false otherwise
+   * @param txCoord the geometry originating geographical coordinates
+   * @param bearing the geometry bearing [radians]
+   * @param range the geometry range
+   * @param time_value the geometry time evolution step
+   * @return true if successful, false otherwise
    */
   bool SetCustomSsp ( const woss::SSP& ssp, const woss::Coord& txCoord = WOSS_HELPER_ALL_COORDS (SSP),
                       double bearing = WOSS_HELPER_ALL_BEARINGS (SSP),
@@ -592,13 +597,13 @@ public:
   /**
    * Converts the input std::string into a custom woss::SSP object and assign it to the designed geometry
    * and simulation time validity.
-   * \param sspString SSP in string format. syntax:
+   * @param sspString SSP in string format. syntax:
    *  - tot_values|depth_1[m]|SSP[m/s]|....|depth_final[m]|SSP_final[m/s]
-   * \param txCoord the geometry originating geographical coordinates
-   * \param bearing the geometry bearing [radians]
-   * \param range the geometry range
-   * \param time_value the geometry time evolution step
-   * \returns true if successful, false otherwise
+   * @param txCoord the geometry originating geographical coordinates
+   * @param bearing the geometry bearing [radians]
+   * @param range the geometry range
+   * @param time_value the geometry time evolution step
+   * @return true if successful, false otherwise
    */
   bool SetCustomSsp ( const std::string &sspString, const woss::Coord& txCoord = WOSS_HELPER_ALL_COORDS (SSP),
                       double bearing = WOSS_HELPER_ALL_BEARINGS (SSP),
@@ -607,11 +612,11 @@ public:
 
   /**
    * Reads the input file path and converts it to a woss::SSP and assign it to the input time-space geometry
-   * \param sspFileName see WOSS manual for file syntax
-   * \param txCoord the geometry originating geographical coordinates
-   * \param bearing the geometry bearing [radians]
-   * \param range the geometry range
-   * \param time_value the geometry time evolution step
+   * @param sspFileName see WOSS manual for file syntax
+   * @param txCoord the geometry originating geographical coordinates
+   * @param bearing the geometry bearing [radians]
+   * @param range the geometry range
+   * @param time_value the geometry time evolution step
    */
   bool ImportCustomSsp ( const std::string &sspFileName, const woss::Coord& txCoord = WOSS_HELPER_ALL_COORDS (SSP),
                          double bearing = WOSS_HELPER_ALL_BEARINGS (SSP),
@@ -619,11 +624,11 @@ public:
 
   /**
    * Returns a pointer to the woss::SSP associated to the given input geometry.
-   * \param txCoord the geometry originating geographical coordinates
-   * \param bearing the geometry bearing [radians]
-   * \param range the geometry range
-   * \param time_value the geometry time evolution step
-   * \returns a valid woss::SSP pointer if found, nullptr otherwise
+   * @param txCoord the geometry originating geographical coordinates
+   * @param bearing the geometry bearing [radians]
+   * @param range the geometry range
+   * @param time_value the geometry time evolution step
+   * @return a valid woss::SSP pointer if found, nullptr otherwise
    */
   std::unique_ptr<woss::SSP> GetCustomSsp ( const woss::Coord& txCoord = WOSS_HELPER_ALL_COORDS (SSP),
                             double bearing = WOSS_HELPER_ALL_BEARINGS (SSP),
@@ -632,10 +637,10 @@ public:
 
   /**
    * Erases the woss::SSP associated to the given input geometry.
-   * \param txCoord the geometry originating geographical coordinates
-   * \param bearing the geometry bearing [radians]
-   * \param range the geometry range
-   * \param time_value the geometry time evolution step
+   * @param txCoord the geometry originating geographical coordinates
+   * @param bearing the geometry bearing [radians]
+   * @param range the geometry range
+   * @param time_value the geometry time evolution step
    */
   void EraseCustomSsp ( const woss::Coord& txCoord = WOSS_HELPER_ALL_COORDS (SSP),
                         double bearing = WOSS_HELPER_ALL_BEARINGS (SSP),
@@ -647,10 +652,10 @@ public:
    * a woss::Bathymetry allows the user to design the geometry and the acoustic characteristics
    * of the sea bottom.
    * @see WossHelper for help on how to define a valid geometry
-   * \param txCoord the geometry originating geographical coordinates
-   * \param bearing the geometry bearing [radians]
-   * \param range the geometry range
-   * \returns true if successful, false otherwise
+   * @param txCoord the geometry originating geographical coordinates
+   * @param bearing the geometry bearing [radians]
+   * @param range the geometry range
+   * @return true if successful, false otherwise
    */
   bool SetCustomBathymetry ( const woss::Bathymetry& bathymetry, const woss::Coord& txCoord = WOSS_HELPER_ALL_COORDS (Bathymetry),
                              double bearing = WOSS_HELPER_ALL_BEARINGS (Bathymetry),
@@ -659,11 +664,11 @@ public:
   /**
    * reads the input std::string and converts it into a custom woss::Bathymetry object and binds it to
    * the input geometry
-   * \param bathyLine bathymetry in string format. syntax:
+   * @param bathyLine bathymetry in string format. syntax:
    *  - tot_ranges|range_1[m]|dept_1[n]|....|range_final[m]|depth_final[m]
-   * \param txCoord the geometry originating geographical coordinates
-   * \param bearing the geometry bearing [radians]
-   * \returns true if successful, false otherwise
+   * @param txCoord the geometry originating geographical coordinates
+   * @param bearing the geometry bearing [radians]
+   * @return true if successful, false otherwise
    */
   bool SetCustomBathymetry ( const std::string &bathyLine, const woss::Coord& txCoord = WOSS_HELPER_ALL_COORDS (Bathymetry),
                              double bearing = WOSS_HELPER_ALL_BEARINGS (Bathymetry) );
@@ -671,20 +676,20 @@ public:
   /**
    * Reads the given file and converts it to a custom woss::Bathymetry object, binded to the given
    * geometry
-   * \param bathyFile see WOSS manual for file syntax
-   * \param txCoord the geometry originating geographical coordinates
-   * \param bearing the geometry bearing [radians]
-   * \returns true if successful, false otherwise
+   * @param bathyFile see WOSS manual for file syntax
+   * @param txCoord the geometry originating geographical coordinates
+   * @param bearing the geometry bearing [radians]
+   * @return true if successful, false otherwise
    */
   bool ImportCustomBathymetry ( const std::string &bathyFile, const woss::Coord& txCoord = WOSS_HELPER_ALL_COORDS (Bathymetry),
                                 double bearing = WOSS_HELPER_ALL_BEARINGS (Bathymetry) );
 
   /**
    * Returns the woss::Bathymetry stored at the given input geometry.
-   * \param txCoord the geometry originating geographical coordinates
-   * \param bearing the geometry bearing [radians]
-   * \param range the geometry range
-   * \returns the stored woss::Bathymetry value [m]; HUGE_VAL when the geometry
+   * @param txCoord the geometry originating geographical coordinates
+   * @param bearing the geometry bearing [radians]
+   * @param range the geometry range
+   * @return the stored woss::Bathymetry value [m]; HUGE_VAL when the geometry
    * was not found (WossDbManager miss sentinel)
    */
   woss::Bathymetry GetCustomBathymetry ( const woss::Coord& txCoord = WOSS_HELPER_ALL_COORDS (Bathymetry),
@@ -693,9 +698,9 @@ public:
 
   /**
    * Erases the woss::Bathymetry associated to the given input geometry.
-   * \param txCoord the geometry originating geographical coordinates
-   * \param bearing the geometry bearing [radians]
-   * \param range the geometry range
+   * @param txCoord the geometry originating geographical coordinates
+   * @param bearing the geometry bearing [radians]
+   * @param range the geometry range
    */
   void EraseCustomBathymetry ( const woss::Coord& txCoord = WOSS_HELPER_ALL_COORDS (Bathymetry),
                                double bearing = WOSS_HELPER_ALL_BEARINGS (Bathymetry),
@@ -718,16 +723,16 @@ private:
 
   /**
    * Converts a input ns3::Ptr<MobilityModel> to a naked ns3::WossLocation pointer, in order to manage the current node position within the WOSS framework.
-   * \param ptr a ns3::Ptr to a ns3::MobilityModel
-   * \returns a valid std::shared_pointer to a ns3::WossLocation
+   * @param ptr a ns3::Ptr to a ns3::MobilityModel
+   * @return a valid std::shared_pointer to a ns3::WossLocation
    */
   std::shared_ptr<WossLocation> GetWossLocation ( Ptr<MobilityModel> ptr );
 
   /**
    * Creates a directory with the input path. The user must have proper authorization
    *
-   * \param path the directory path
-   * \returns true if successful, false otherwise
+   * @param path the directory path
+   * @return true if successful, false otherwise
    */
   bool CreateDirectory (const std::string& path);
 
@@ -861,40 +866,40 @@ private:
 
 /**
  * syntax: start_day|start_month|start_year|start_hour|start_minutes|start_seconds|end_day|end_month|end_year|end_hours|end_minutes|end_seconds
- * \param os ostream
- * \param simTime WossSimTime
- * \returns ostream
+ * @param os ostream
+ * @param simTime WossSimTime
+ * @return ostream
  */
 std::ostream &operator << (std::ostream &os, const WossSimTime &simTime);
 std::istream &operator >> (std::istream &is, WossSimTime &simeTime);
 
 /**
  * Helper function that creates a Vector cartesian coordinates in WGS84 format converted from geographic coordinates
- * \param latitude latitude in decimal degrees
- * \param longitude longitude in decimal degrees
+ * @param latitude latitude in decimal degrees
+ * @param longitude longitude in decimal degrees
  * \maram depth depth in meters
- * \returns a ns3::Vector
+ * @return a ns3::Vector
  */
 Vector CreateVectorFromCoords (double latitude, double longitude, double depth);
 
 /**
  * Helper function that creates a Vector cartesian coordinates in WGS84 format converted from geographic coordinates
- * \param coordz woss::CoordZ object
- * \returns a ns3::Vector
+ * @param coordz woss::CoordZ object
+ * @return a ns3::Vector
  */
 Vector CreateVectorFromCoordZ (const woss::CoordZ &coordz);
 
 /**
  * Helper function that creates a CoordZ converted from cartesian coordinates in WGS84 format
- * \param vect a valid ns3::Vector
- * \returns a woss::CoordZ
+ * @param vect a valid ns3::Vector
+ * @return a woss::CoordZ
  */
 woss::CoordZ CreateCoordZFromVector (Vector vect);
 
 /**
  * Helper function that creates a Coord object converted from cartesian coordinates in WGS84 format
- * \param vect a valid ns3::Vector
- * \returns a woss::Coord
+ * @param vect a valid ns3::Vector
+ * @return a woss::Coord
  */
 woss::Coord CreateCoordFromVector (Vector vect);
 
