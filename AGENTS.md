@@ -19,7 +19,7 @@ CXXFLAGS="-Wno-unused-variable" ./ns3 configure --enable-examples --enable-tests
 - Module skipped if WOSS not found (`Skipping contrib/woss-ns3`); every source guarded by `#ifdef NS3_WOSS_SUPPORT`.
 - Module defines: `NS3_WOSS_SUPPORT`, `WOSS_MULTITHREAD` (+ `WOSS_NETCDF_SUPPORT`/`WOSS_NETCDF4_SUPPORT` when NetCDF found).
 - `build_lib(LIBNAME woss-ns3 ...)` -> `libns3-woss-ns3`; links `${libnetwork} ${libmobility} ${libuan} ${woss_libraries} ${netcdf_libraries}` (+ declared `${libenergy} ${libnetanim}` unused); NO `propagation` module dependency.
-- Tests: `TEST_SOURCES test/woss-test.cc` -> `ns3woss-ns3-test` runner, suite `devices-woss`.
+- Tests: `TEST_SOURCES test/woss-test.cc` -> test library `libns3-dev-woss-ns3-test-default.so`, run via the generic `test-runner`, suite `devices-woss`.
 - Example: `examples/CMakeLists.txt` -> `woss-aloha-example`.
 
 ## Architecture
