@@ -127,6 +127,7 @@ References
 .. [5] University of Padua list of publications on Underwater acoustic Networks; URL: https://signet.dei.unipd.it/underwater/
 .. [6] NetCDF library, URL: http://www.unidata.ucar.edu/downloads/netcdf/index.jsp
 .. [7] WOSS installation how-to, URL: https://woss.dei.unipd.it/woss/doc/html/md_INSTALL.html
+.. [8] WOSS multithreading guide, URL: https://woss.dei.unipd.it/woss/doc/html/md_MULTITHREAD.html
 
 Usage
 *****
@@ -229,7 +230,7 @@ Attribute                       Type (default)                             Descr
 ``WossTotalRxRanges``           ``IntegerValue (2)``                       the created WOSS objects will place a receiver equally spaced in range \\|WossRxMaxRangeOffset - WossRxMinRangeOffset\\|
 ``WossRxMinRangeOffset``        ``DoubleValue (-0.1)``                     the created WOSS objects will create a number of WossTotalRxRanges rx equally spaced in range \\|WossRxMaxRangeOffset-WossRxMinRangeOffset\\|
 ``WossRxMaxRangeOffset``        ``DoubleValue (0.1)``                      the created WOSS objects will create a number of WossTotalRxRanges rx equally spaced in range \\|WossRxMaxRangeOffset-WossRxMinRangeOffset\\|
-``WossTotalRays``               ``IntegerValue (0)``                       the created WOSS objects will run bellhop with the given number of rays. 0 for auto
+``WossTotalRays``               ``IntegerValue (0)``                       the created WOSS objects will run bellhop with the given number of rays. 0 for auto; an explicit 1 is raised to 2 (a field run needs at least two beam angles) and forbidden beam/run-type combinations (eigenray/arrival runs with paraxial or simple-Gaussian beams) are rejected before Bellhop is launched
 ``WossMinAngle``                ``DoubleValue (-180.0)``                   the created WOSS objects will run bellhop with given starting launch angle
 ``WossMaxAngle``                ``DoubleValue (180.0)``                    the created WOSS objects will run bellhop with given ending launch angle
 ``WossSspDepthPrecision``       ``DoubleValue (1.0E-8)``                   the created WOSS objects will have the given SSP depth precision [m]
@@ -262,10 +263,10 @@ Attribute              Type (default)                    Description
 ``WossBellhopModel``   ``IntegerValue (0), range [0,2]`` Bellhop model to be used: 0 = BELLHOP_2D, 1 = BELLHOP_3D, 2 = BELLHOP_N2D
 ``WossMinThetaRx3D``   ``DoubleValue (-10.0)``           the minimum 3D receiver bearing angle [dec degrees]
 ``WossMaxThetaRx3D``   ``DoubleValue (10.0)``            the maximum 3D receiver bearing angle [dec degrees]
-``WossThetaStepsRx3D`` ``IntegerValue (3)``              the total 3D receiver bearing angle steps; a positive even value is rounded up to the next odd value
+``WossThetaStepsRx3D`` ``IntegerValue (3)``              the total 3D receiver bearing angle steps; values below 3 are clamped up to 3 and even values are rounded up to the next odd value (odd >= 3)
 ``WossMinBetaTx3D``    ``DoubleValue (-10.0)``           the minimum 3D transmitter take-off angle [dec degrees]
 ``WossMaxBetaTx3D``    ``DoubleValue (10.0)``            the maximum 3D transmitter take-off angle [dec degrees]
-``WossBetaStepsTx3D``  ``IntegerValue (3)``              the total 3D transmitter take-off angle steps; a positive even value is rounded up to the next odd value
+``WossBetaStepsTx3D``  ``IntegerValue (3)``              the total 3D transmitter take-off angle steps; values below 3 are clamped up to 3 and even values are rounded up to the next odd value (odd >= 3)
 ``WossBoxX3D``         ``DoubleValue (-1.0)``            the 3D box x extent [km]; -1.0 means automatic (1.1 * tx-rx great circle distance)
 ``WossBoxY3D``         ``DoubleValue (-1.0)``            the 3D box y extent [km]; -1.0 means automatic (y range / 2)
 ``WossYRange3D``       ``DoubleValue (-1.0)``            the 3D environmental data grid y extent [m]; -1.0 means automatic (beam-spread driven)
@@ -304,6 +305,38 @@ Attribute                     Type (default)            Description
     wossHelper->SetAttribute ("WossBellhopBathyType", StringValue ("LL"));
     wossHelper->SetAttribute ("WossBathyWriteMethod", StringValue ("R"));
     wossHelper->SetAttribute ("WossBellhopAltimType", StringValue ("RL"));
+
+Multithreading
+==============
+
+The module is compiled with ``-DWOSS_MULTITHREAD`` and two independent levels of
+parallelism are available; they multiply each other:
+
+#. **WOSS-side manager threads** — ``WossHelper`` owns two managers and selects one at
+   ``Initialize ()`` time: the default ``WossManagerSimple<woss::WossManagerResDb>`` or,
+   when ``WossManagerUseMultithread`` is ``true``, ``WossManagerSimple<woss::WossManagerResDbMT>``.
+   The MT manager runs different (tx, rx, frequency) coordinate pairs concurrently, bounded
+   by ``WossManagerTotalThreads`` (``0`` = automatic, capped by the WOSS library at 32);
+   ``WossManagerUseThreadPool`` switches from one asynchronous task per pair to a reusable
+   ``woss::ThreadPool``. Parallelism is pair-level only: a single pair is never split across
+   threads.
+
+#. **Bellhop-side OpenMP** — since the December-2026 Acoustics Toolbox release, ``bellhop``
+   and ``bellhop3d`` trace their beam fan with OpenMP. WOSS launches Bellhop as a child
+   process, so the child inherits ``OMP_NUM_THREADS`` from the simulator environment
+   (default: all logical cores). Set it in the environment **before** launching the
+   simulation; there is no ns-3 attribute for it.
+
+Because each concurrent pair spawns its own Bellhop child process, the total number of
+runnable threads is roughly ``WossManagerTotalThreads x OMP_NUM_THREADS``: keep this product
+at or below the number of logical cores to avoid oversubscription (for example 8 concurrent
+jobs are comfortable with ``OMP_NUM_THREADS=4``). Nested multithreading is not coordinated
+automatically — WOSS does not cap ``OMP_NUM_THREADS`` from the manager concurrency level.
+
+The ``woss-aloha-example`` exposes the manager level through its ``UseMultithread`` and
+``UseThreadPool`` command-line parameters. Measured speed-ups and further details (wave vs
+pool modes) are documented in the WOSS library multithreading guide [8]_ (``doc/MULTITHREAD.md``
+in the WOSS source tree).
 
 Tracing
 =======
