@@ -20,7 +20,7 @@
 
 /**
  * @file woss-location.h
- * @brief Wrapper class for woss::Location
+ * @brief Interface of the WossLocation class
  */
 
 #ifdef NS3_WOSS_SUPPORT

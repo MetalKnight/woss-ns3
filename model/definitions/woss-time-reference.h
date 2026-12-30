@@ -20,7 +20,7 @@
 
 /**
  * @file woss-time-reference.h
- * @brief Wrapper class for woss::TimeReference
+ * @brief Interface of the WossTimeReference class
  */
 
 #ifdef NS3_WOSS_SUPPORT

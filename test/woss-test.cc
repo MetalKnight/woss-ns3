@@ -829,6 +829,13 @@ Woss3DTest::InitWossHelper (Ptr<WossPropModel> wossProp)
   NS_TEST_ASSERT_MSG_NE (m_wossHelper->GetCustomSediment (WOSS_HELPER_ALL_COORDS (Sediment),
                        WOSS_HELPER_ALL_BEARINGS (Sediment), WOSS_HELPER_ALL_RANGES (Sediment),
                        woss::SedimentReqType::SEDIMENT_REQ_TYPE_TOP), nullptr, "GetCustomSediment (top layer) should return non-null");
+  // The top-sediment round-trip above is API coverage only: erase the top
+  // sediment so the run proceeds WITHOUT one (mirroring the altimetry cleanup
+  // above).
+  m_wossHelper->EraseCustomSediment (WOSS_HELPER_ALL_COORDS (Sediment),
+                                     WOSS_HELPER_ALL_BEARINGS (Sediment),
+                                     WOSS_HELPER_ALL_RANGES (Sediment),
+                                     woss::SedimentReqType::SEDIMENT_REQ_TYPE_TOP);
 }
 
 bool
@@ -1053,6 +1060,13 @@ WossN2DTest::InitWossHelper (Ptr<WossPropModel> wossProp)
   NS_TEST_ASSERT_MSG_NE (m_wossHelper->GetCustomSediment (WOSS_HELPER_ALL_COORDS (Sediment),
                        WOSS_HELPER_ALL_BEARINGS (Sediment), WOSS_HELPER_ALL_RANGES (Sediment),
                        woss::SedimentReqType::SEDIMENT_REQ_TYPE_TOP), nullptr, "GetCustomSediment (top layer) should return non-null");
+  // The top-sediment round-trip above is API coverage only: erase the top
+  // sediment so the run proceeds WITHOUT one (mirroring the altimetry cleanup
+  // above).
+  m_wossHelper->EraseCustomSediment (WOSS_HELPER_ALL_COORDS (Sediment),
+                                     WOSS_HELPER_ALL_BEARINGS (Sediment),
+                                     WOSS_HELPER_ALL_RANGES (Sediment),
+                                     woss::SedimentReqType::SEDIMENT_REQ_TYPE_TOP);
 }
 
 bool

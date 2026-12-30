@@ -49,7 +49,7 @@ using namespace ns3;
  * The m_numNodes are allocated as the model selected by the m_posAllocSelector variable.
  * The default model is the list allocator, which will place its node over a straight line
  * (same latitude, 90 degrees bearing) with a inter-distance of 500m.
- * All nodes rae configured with the Aloha MAC and the Q-PSK as PHY modulation.
+ * All nodes are configured with the Aloha MAC and the Q-PSK as PHY modulation.
  * The WOSS library will create:
  *  -# an output result database in binary format, @see Experiment::InitWossHelper ResDbFilePath attribute
  *  -# a temporary directory with the original bellhop output files @see Experiment::InitWossHelper WossWorkDirPath attribute

@@ -20,7 +20,7 @@
 
 /**
  * @file woss-channel.h
- * @brief Channel class that computes the received power and the transmission delay
+ * @brief Interface of the WossChannel class
  */
 
 #ifdef NS3_WOSS_SUPPORT

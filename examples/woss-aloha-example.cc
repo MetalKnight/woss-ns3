@@ -19,9 +19,8 @@
  */
 /**
  * @file woss-aloha-example.cc
+ * @brief Implementation of the WOSS aloha example
  * @ingroup woss
- *
- *
  */
 
 #ifndef NS3_WOSS_SUPPORT

@@ -20,7 +20,7 @@
 
 /**
  * @file woss-random-generator.h
- * @brief Wrapper class for woss::RandomGenerator
+ * @brief Interface of the WossRandomGenerator class
  */
 
 #ifdef NS3_WOSS_SUPPORT

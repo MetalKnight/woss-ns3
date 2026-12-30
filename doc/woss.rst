@@ -288,8 +288,8 @@ Attribute                     Type (default)            Description
 ``WossManagerSpaceSampling``  ``DoubleValue (0.0)``     WossManager will use the given radius [m] to sample the surface. 0 to disable the feature
 ``WossManagerUseMultithread`` ``BooleanValue (false)``  A boolean that enables or disables the multithread feature
 ``WossManagerUseThreadPool``  ``BooleanValue (false)``  A boolean that enables or disables the multithread thread pool feature
-``WossManagerTimeArrAvg``    ``BooleanValue (false)``  A boolean that enables or disables the receiver-window averaging of getWossTimeArr results (false = point extraction at the queried rx depth/range)
-``WossManagerPressureAvg``   ``BooleanValue (false)``  A boolean that enables or disables the receiver-window averaging of getWossPressure results (false = point extraction at the queried rx depth/range)
+``WossManagerTimeArrAvg``     ``BooleanValue (false)``  A boolean that enables or disables the receiver-window averaging of getWossTimeArr results (false = point extraction at the queried rx depth/range)
+``WossManagerPressureAvg``    ``BooleanValue (false)``  A boolean that enables or disables the receiver-window averaging of getWossPressure results (false = point extraction at the queried rx depth/range)
 ``WossTransHandlerDebug``     ``BooleanValue (false)``  A boolean that enables or disables the TransducerHandler's debug screen output
 ``WossControllerDebug``       ``BooleanValue (false)``  A boolean that enables or disables the WossController's debug screen output
 ``WossBoxDepth``              ``DoubleValue (-3000.0)`` The maximum depth to which Bellhop rays will be traced
@@ -357,11 +357,11 @@ logging is enabled at run time through the ``NS_LOG`` environment variable
 ``src/core/model/log.cc``). The following log components are defined by the
 module (paths relative to ``src/woss-ns3/``):
 
-- ``WossHelper`` — ``helper/woss-helper.cc:100``
-- ``WossChannel`` — ``model/woss-channel.cc:49``
-- ``WossPositionAllocator`` — ``model/woss-position-allocator.cc:36``
-- ``WossPropModel`` — ``model/woss-prop-model.cc:34``
-- ``WossWaypointMobilityModel`` — ``model/woss-waypoint-mobility-model.cc:32``
+- ``WossHelper`` — ``helper/woss-helper.cc:109``
+- ``WossChannel`` — ``model/woss-channel.cc:54``
+- ``WossPositionAllocator`` — ``model/woss-position-allocator.cc:41``
+- ``WossPropModel`` — ``model/woss-prop-model.cc:39``
+- ``WossWaypointMobilityModel`` — ``model/woss-waypoint-mobility-model.cc:37``
 
 Enable one component with all its log levels, for example:
 
@@ -412,7 +412,7 @@ Validation
 The WOSS framework and its Bellhop integration has been validated by theoretical comparisons and
 sea trials. For more information see [5]_
 
-The module ships an automated test suite (``WossTest`` and ``Woss3DTest``) registered under the suite name ``devices-woss``. Run it from the ns-3 root directory with:
+The module ships an automated test suite (``WossTest``, ``Woss3DTest``, ``WossN2DTest`` and ``WossGridPositionAllocatorTest``) registered under the suite name ``devices-woss``. Run it from the ns-3 root directory with:
 
 ::
 

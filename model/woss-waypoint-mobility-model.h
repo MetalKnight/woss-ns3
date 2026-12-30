@@ -20,7 +20,7 @@
 
 /**
  * @file woss-waypoint-mobility-model.h
- * @brief Waypoint mobility model with geographic coordinates
+ * @brief Interface of the WossWaypointMobilityModel class
  */
 
 #ifdef NS3_WOSS_SUPPORT

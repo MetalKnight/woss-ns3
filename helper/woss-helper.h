@@ -20,7 +20,7 @@
 
 /**
  * @file woss-helper.h
- * @brief Helper class that configures the WOSS framework
+ * @brief Interface of the WossHelper class and of the WossSimTime attribute wrapper
  */
 
 #ifdef NS3_WOSS_SUPPORT
