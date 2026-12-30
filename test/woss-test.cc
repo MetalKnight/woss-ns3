@@ -359,8 +359,8 @@ WossTest::DoWossThorpTests (Ptr<WossPropModel> prop, double ranges[], double win
   // cave SSP (0-300 m) still installed, max_normalized_ssp_depth clamps the
   // .bty grid to 300 m while the source is written at 2500 m: Bellhop moves
   // the source up to the bottom boundary and terminates every ray ("source
-  // is on or outside the boundaries"), so the WOSS channel receives nothing
-  // (the 2026-12-13 T14 failure). Erase the cave entries first, then install
+  // is on or outside the boundaries"), so the WOSS channel receives nothing.
+  // Erase the cave entries first, then install
   // the deep-water environment at the default keys, failing fast on a
   // rejected insert. The erase-then-set sequence is idempotent, so the
   // second invocation of this function (wind/shipping noise variant) is safe.
@@ -489,7 +489,7 @@ WossTest::DoWossThorpTests (Ptr<WossPropModel> prop, double ranges[], double win
   //The size assertions above only report and continue, so every check below
   //is guarded on the vector sizes: indexing the (possibly empty) m_wossSinr
   //with m_thorpSinr indices used to SIGSEGV when the WOSS channel received
-  //nothing (the 2026-12-13 T14 failure mode).
+  //nothing.
   std::ostringstream oss;
 
   if (m_wossSinr.size () == 3 && bellhopAttDb.size () == 3)
