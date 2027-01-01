@@ -1,6 +1,6 @@
 /* -*- Mode:C++; c-file-style:"gnu"; indent-tabs-mode:nil; -*- */
 /*
- * Copyright (c) 2015 Federico Guerra
+ * Copyright (c) 2015 2027 Federico Guerra
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License version 2 as
@@ -18,6 +18,11 @@
  * Author: Federico Guerra <WOSS@guerra-tlc.com>
  */
 
+/**
+ * @file woss-location.h
+ * @brief Interface of the WossLocation class
+ */
+
 #ifdef NS3_WOSS_SUPPORT
 
 #ifndef WOSS_LOCATION_H
@@ -31,7 +36,7 @@
 namespace ns3 {
 
 /**
-* \class WossLocation
+* @class WossLocation
 *
 * Wrapper class for woss::Location. woss::Location embeds the concept of
 * node position and mobility into the WOSS framework.
@@ -41,7 +46,7 @@ class WossLocation : public woss::Location
 
 public:
   /**
-   * \param model underlying ns3::MobilityModel
+   * @param model underlying ns3::MobilityModel
    */
   WossLocation (Ptr<MobilityModel> model = nullptr);
 
@@ -51,7 +56,7 @@ public:
    * This is the main function called by the WOSS framework in order to get
        * the node's current position.
    *
-   * \returns converts the underlying MobilityModel::GetPosition()
+   * @return converts the underlying MobilityModel::GetPosition()
    * into a woss::CoordZ object
    */
   virtual woss::CoordZ getLocation () override;

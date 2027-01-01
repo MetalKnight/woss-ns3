@@ -1,6 +1,6 @@
 /* -*- Mode:C++; c-file-style:"gnu"; indent-tabs-mode:nil; -*- */
 /*
- * Copyright (c) 2015 Federico Guerra
+ * Copyright (c) 2015 2027 Federico Guerra
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License version 2 as
@@ -18,6 +18,11 @@
  * Author: Federico Guerra <WOSS@guerra-tlc.com>
  */
 
+/**
+ * @file woss-random-generator.cc
+ * @brief Implementation of the WossRandomGenerator class
+ */
+
 #ifdef NS3_WOSS_SUPPORT
 
 #include <climits>
@@ -31,9 +36,8 @@ namespace ns3 {
 
 WossRandomGenerator::WossRandomGenerator (int seed)
   : RandomGenerator (seed),
-    m_RandVar (NULL)
+    m_RandVar (CreateObject<UniformRandomVariable> ())
 {
-  m_RandVar = CreateObject<UniformRandomVariable> ();
 }
 
 

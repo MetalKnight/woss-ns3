@@ -1,6 +1,6 @@
 /* -*- Mode:C++; c-file-style:"gnu"; indent-tabs-mode:nil; -*- */
 /*
- * Copyright (c) 2015 Federico Guerra
+ * Copyright (c) 2015 2027 Federico Guerra
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License version 2 as
@@ -18,6 +18,11 @@
  * Author: Federico Guerra <WOSS@guerra-tlc.com>
  */
 
+/**
+ * @file woss-waypoint-mobility-model.h
+ * @brief Interface of the WossWaypointMobilityModel class
+ */
+
 #ifdef NS3_WOSS_SUPPORT
 
 #ifndef WOSS_WAYPOINT_MOBILITY_MODEL_H
@@ -30,22 +35,22 @@
 namespace ns3 {
 
 /**
- * \ingroup WOSS
- * \brief Waypoint mobility model with geographic coordinates.
+ * @ingroup woss
+ * @brief Waypoint mobility model with geographic coordinates.
  *
  * The underlying model implements a waypoint mobility model with geographic coordinates.
  * The waypoint must be given in cartesian coordinates and will be automatically converted into
  * geographic coordinates by the class.
  * To convert the waypoints from geographic coordinates to cartesian coordinates please use the
  * helper function.
- * \see ns3::WossHelper
+ * @see ns3::WossHelper
  */
 class WossWaypointMobilityModel : public WaypointMobilityModel
 {
 public:
   /**
    * Register this type.
-   * \return The object TypeId.
+   * @return The object TypeId.
    */
   static TypeId GetTypeId (void);
 

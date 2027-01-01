@@ -1,6 +1,6 @@
 /* -*- Mode:C++; c-file-style:"gnu"; indent-tabs-mode:nil; -*- */
 /*
- * Copyright (c) 2015 Federico Guerra
+ * Copyright (c) 2015 2027 Federico Guerra
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License version 2 as
@@ -16,6 +16,11 @@
  * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
  * Author: Federico Guerra <WOSS@guerra-tlc.com>
+ */
+
+/**
+ * @file woss-position-allocator.cc
+ * @brief Implementation of the Woss position allocator classes
  */
 
 #ifdef NS3_WOSS_SUPPORT
@@ -42,6 +47,7 @@ WossListPositionAllocator::GetTypeId (void)
 {
   static TypeId tid = TypeId ("ns3::WossListPositionAllocator")
     .SetParent<PositionAllocator> ()
+    .SetGroupName ("Woss")
     .AddConstructor<WossListPositionAllocator> ()
   ;
   return tid;
@@ -230,13 +236,12 @@ WossGridPositionAllocator::GetNext (void) const
 
           NS_LOG_DEBUG ("start coordinates=" << startCoord);
 
-          lat = woss::Coord::getCoordFromBearing (startCoord, M_PI / 2.0, (m_DeltaLat * (m_current / m_n)), m_Depth).getLatitude ();
           lon = woss::Coord::getCoordFromBearing (startCoord, M_PI / 2.0, (m_DeltaLon * (m_current % m_n)), m_Depth).getLongitude ();
 
           break;
 
         case COLUMN_FIRST:
-          lon = woss::Coord::getCoordFromBearing (originCoord, M_PI / 2.0, (m_DeltaLat * (m_current / m_n)), m_Depth).getLongitude ();
+          lon = woss::Coord::getCoordFromBearing (originCoord, M_PI / 2.0, (m_DeltaLon * (m_current / m_n)), m_Depth).getLongitude ();
 
           startCoord = woss::Coord (lat, lon);
 
@@ -244,8 +249,6 @@ WossGridPositionAllocator::GetNext (void) const
 
           lat = woss::Coord::getCoordFromBearing (startCoord, 0.0, 
                                                   (m_DeltaLat * (m_current % m_n)), m_Depth).getLatitude ();
-          lon = woss::Coord::getCoordFromBearing (startCoord, 0.0, 
-                                                  (m_DeltaLon * (m_current / m_n)), m_Depth).getLongitude ();
 
           break;
 

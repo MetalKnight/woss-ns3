@@ -1,6 +1,6 @@
 /* -*- Mode:C++; c-file-style:"gnu"; indent-tabs-mode:nil; -*- */
 /*
- * Copyright (c) 2015 Federico Guerra
+ * Copyright (c) 2015 2027 Federico Guerra
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License version 2 as
@@ -18,6 +18,11 @@
  * Author: Federico Guerra <WOSS@guerra-tlc.com>
  */
 
+/**
+ * @file woss-position-allocator.h
+ * @brief Position allocators that place nodes from geographic coordinates
+ */
+
 #ifdef NS3_WOSS_SUPPORT
 
 #ifndef WOSS_POSITION_ALLOCATOR_H
@@ -32,8 +37,8 @@ namespace ns3 {
 
 
 /**
- * \ingroup WOSS
- * \brief Allocates positions from a list of geographic coordinates
+ * @ingroup woss
+ * @brief Allocates positions from a list of geographic coordinates
  *
  * WossListPositionAllocator allocates its Vector from the given list of woss::CoordZ geographic coordinates
  */
@@ -42,7 +47,7 @@ class WossListPositionAllocator : public PositionAllocator
 public:
   /**
    * Register this type.
-   * \return The object TypeId.
+   * @return The object TypeId.
    */
   static TypeId GetTypeId (void);
 
@@ -51,12 +56,12 @@ public:
   /**
    * Add new geographic coordinates to the list
    *
-   * \param coords position in geographic coordinates (decimal degrees)
+   * @param coords position in geographic coordinates (decimal degrees)
    */
   void Add (const woss::CoordZ &coords);
 
   /**
-   * \returns the Vector position in cartesian coordinates
+   * @return the Vector position in cartesian coordinates
    */
   virtual Vector GetNext (void) const override;
 
@@ -67,9 +72,9 @@ protected:
 };
 
 /**
- * \ingroup uan
+ * @ingroup woss
  *
- * \brief WossGridPositionAllocator allocates positions on a rectangular 2d grid
+ * @brief WossGridPositionAllocator allocates positions on a rectangular 2d grid
  * with constant depth. The grid is measured in geographic coordinates
  */
 class WossGridPositionAllocator : public PositionAllocator
@@ -88,7 +93,7 @@ public:
 
   /**
    * Register this type.
-   * \return The object TypeId.
+   * @return The object TypeId.
    */
   static TypeId GetTypeId (void);
 
@@ -97,81 +102,81 @@ public:
   /**
    * Sets the minimum latitude of the grid in decimal degrees
    *
-   * \param lat the minimum latitude in decimal degrees
+   * @param lat the minimum latitude in decimal degrees
    */
   void SetMinLatitude (double lat);
 
   /**
    * Sets the minimum longitude of the grid in decimal degrees
    *
-   * \param lon the minimum longitude in decimal degrees
+   * @param lon the minimum longitude in decimal degrees
    */
   void SetMinLongitude (double lon);
 
   /**
    * Sets the common depth of the grid in meters.
    *
-   * \param depth the grid depth in meters (positive values)
+   * @param depth the grid depth in meters (positive values)
    */
   void SetDepth (double depth);
 
   /**
-   * \param deltaLat the distance between two latitude-consecutive positions [m]
+   * @param deltaLat the distance between two latitude-consecutive positions [m]
    */
   void SetDeltaLatitude (double deltaLat);
   /**
-   * \param deltaLon the distance between two longitude-consecutive positions [m]
+   * @param deltaLon the distance between two longitude-consecutive positions [m]
    */
   void SetDeltaLongitude (double deltaLon);
 
   /**
    * Sets the number of nodes per column or row
-   * \param n the number of nodes
+   * @param n the number of nodes
    */
   void SetN (uint32_t n);
 
   /**
    * Sets the grid layout type
-   * \param layoutType the layout type
+   * @param layoutType the layout type
    */
   void SetLayoutType (enum LayoutType layoutType);
 
   /**
-   * \returns the minimum latitude in decimal degrees
+   * @return the minimum latitude in decimal degrees
    */
   double GetMinLatitude (void) const;
 
   /**
-   * \returns the minimum longitude in decimal degrees
+   * @return the minimum longitude in decimal degrees
    */
   double GetMinLongitude (void) const;
 
   /**
-   * \returns the distance between two latitude-consecutive positions [m]
+   * @return the distance between two latitude-consecutive positions [m]
    */
   double GetDeltaLatitude (void) const;
 
   /**
-   * \returns the distance between two longitude-consecutive positions [m]
+   * @return the distance between two longitude-consecutive positions [m]
    */
   double GetDeltaLongitude (void) const;
 
   /**
-   * \returns grid common depth in meters
+   * @return grid common depth in meters
    */
   double GetDepth (void) const;
 
   /**
-   * \returns the current number of nodes per row or column
+   * @return the current number of nodes per row or column
    */
   uint32_t GetN (void) const;
   /**
-   * \returns the currently-selected layout type.
+   * @return the currently-selected layout type.
    */
   enum LayoutType GetLayoutType (void) const;
 
   /**
-   * \returns the next position in cartesian coordinates
+   * @return the next position in cartesian coordinates
    */
   virtual Vector GetNext (void) const override;
 
@@ -189,9 +194,9 @@ protected:
 };
 
 /**
- * \ingroup uan
+ * @ingroup woss
  *
- * \brief WossRandomRectanglePositionAllocator allocates random positions in a 2D rectangle with constant depth
+ * @brief WossRandomRectanglePositionAllocator allocates random positions in a 2D rectangle with constant depth
  * defined in geographic coordinates
  */
 class WossRandomRectanglePositionAllocator : public PositionAllocator
@@ -199,7 +204,7 @@ class WossRandomRectanglePositionAllocator : public PositionAllocator
 public:
   /**
    * Register this type.
-   * \return The object TypeId.
+   * @return The object TypeId.
    */
   static TypeId GetTypeId (void);
 
@@ -208,27 +213,27 @@ public:
   virtual ~WossRandomRectanglePositionAllocator () = default; //!< Default destructor
 
   /**
-   * \param lat the random variable must return valid latitude values in decimal degrees
+   * @param lat the random variable must return valid latitude values in decimal degrees
    */
   void SetLatitude (Ptr<RandomVariableStream> lat);
 
   /**
-   * \param lon the random variable must return valid longitude values in decimal degrees
+   * @param lon the random variable must return valid longitude values in decimal degrees
    */
   void SetLongitude (Ptr<RandomVariableStream> lon);
 
   /**
-   * \param depth the grid depth in meters (positive values)
+   * @param depth the grid depth in meters (positive values)
    */
   void SetDepth (double depth);
 
   /**
-   * \returns the grid depth in meters
+   * @return the grid depth in meters
    */
   double GetDepth (void) const;
 
   /**
-   * \returns the position in cartesian coordinates
+   * @return the position in cartesian coordinates
    */
   virtual Vector GetNext (void) const override;
   virtual int64_t AssignStreams (int64_t stream) override;
@@ -241,16 +246,16 @@ protected:
 
 
 /**
- * \ingroup uan
+ * @ingroup woss
  *
- * \brief WossRandomBoxPositionAllocator allocates random positions in a 3D box defined in geographic coordinates
+ * @brief WossRandomBoxPositionAllocator allocates random positions in a 3D box defined in geographic coordinates
  */
 class WossRandomBoxPositionAllocator : public PositionAllocator
 {
 public:
   /**
    * Register this type.
-   * \return The object TypeId.
+   * @return The object TypeId.
    */
   static TypeId GetTypeId (void);
 
@@ -259,22 +264,22 @@ public:
   virtual ~WossRandomBoxPositionAllocator () = default; //!< Default destructor
 
   /**
-   * \param latitude the random variable must return valid latitude values in decimal degrees
+   * @param latitude the random variable must return valid latitude values in decimal degrees
    */
   void SetLatitude (Ptr<RandomVariableStream> latitude);
 
   /**
-   * \param longitude the random variable must return valid longitude values in decimal degrees
+   * @param longitude the random variable must return valid longitude values in decimal degrees
    */
   void SetLongitude (Ptr<RandomVariableStream> longitude);
 
   /**
-   * \param depth the grid depth in meters (positive values)
+   * @param depth the grid depth in meters (positive values)
    */
   void SetDepth (Ptr<RandomVariableStream> depth);
 
   /**
-   * \returns the position in cartesian coordinates
+   * @return the position in cartesian coordinates
    */
   virtual Vector GetNext (void) const override;
   virtual int64_t AssignStreams (int64_t stream) override;
@@ -287,16 +292,16 @@ protected:
 };
 
 /**
- * \ingroup uan
+ * @ingroup woss
  *
- * \brief WossRandomDiscPositionAllocator allocates random positions on a 2D disc (with constant depth) defined by geographic coordinates
+ * @brief WossRandomDiscPositionAllocator allocates random positions on a 2D disc (with constant depth) defined by geographic coordinates
  */
 class WossRandomDiscPositionAllocator : public PositionAllocator
 {
 public:
   /**
    * Register this type.
-   * \return The object TypeId.
+   * @return The object TypeId.
    */
   static TypeId GetTypeId (void);
 
@@ -305,47 +310,47 @@ public:
   virtual ~WossRandomDiscPositionAllocator () = default; //!< Default destructor
 
   /**
-   * \param bearing the random variable must return valid bearing values in decimal degrees [0.0-360.0]
+   * @param bearing the random variable must return valid bearing values in decimal degrees [0.0-360.0]
    */
   void SetBearing (Ptr<RandomVariableStream> bearing);
 
   /**
-   * \param range the random variable must return a positive range value in meters
+   * @param range the random variable must return a positive range value in meters
    */
   void SetRange (Ptr<RandomVariableStream> range);
 
   /**
-   * \param lat the disc center's latitude in decimal degrees
+   * @param lat the disc center's latitude in decimal degrees
    */
   void SetLatitude (double lat);
 
   /**
-   * \param lon the disc center's longitude in decimal degrees
+   * @param lon the disc center's longitude in decimal degrees
    */
   void SetLongitude (double lon);
 
   /**
-   * \param depth the disc depth in meters (positive values)
+   * @param depth the disc depth in meters (positive values)
    */
   void SetDepth (double depth);
 
   /**
-   * \returns the disc center's latitude in decimal degrees
+   * @return the disc center's latitude in decimal degrees
    */
   double GetLatitude (void) const;
 
   /**
-   * \returns the disc center's longitude in decimal degrees
+   * @return the disc center's longitude in decimal degrees
    */
   double GetLongitude (void) const;
 
   /**
-   * \returns the disc center's depth in meters
+   * @return the disc center's depth in meters
    */
   double GetDepth (void) const;
 
   /**
-   * \returns the position in cartesian coordinates
+   * @return the position in cartesian coordinates
    */
   virtual Vector GetNext (void) const override;
 
@@ -360,16 +365,16 @@ protected:
 };
 
 /**
- * \ingroup uan
+ * @ingroup woss
  *
- * \brief WossUniformDiscPositionAllocator allocates random positions on a 2D disc (with constant depth) defined by geographic coordinates
+ * @brief WossUniformDiscPositionAllocator allocates random positions on a 2D disc (with constant depth) defined by geographic coordinates
  */
 class WossUniformDiscPositionAllocator : public PositionAllocator
 {
 public:
   /**
    * Register this type.
-   * \return The object TypeId.
+   * @return The object TypeId.
    */
   static TypeId GetTypeId (void);
 
@@ -379,29 +384,29 @@ public:
 
 
   /**
-   * \param range positive range values in meters
+   * @param range positive range values in meters
    */
   void SetRange (double range);
 
   /**
-  * \param lat the disc center's latitude in decimal degrees
+  * @param lat the disc center's latitude in decimal degrees
   */
   void SetLatitude (double lat);
 
   /**
-   * \param lon the disc center's longitude in decimal degrees
+   * @param lon the disc center's longitude in decimal degrees
    */
   void SetLongitude (double lon);
 
   /**
-   * \param depth the constant depth in menters
+   * @param depth the constant depth in menters
    */
   void SetDepth (double depth);
 
   double GetDepth (void) const;
 
   /**
-   * \returns the position in cartesian coordinates
+   * @return the position in cartesian coordinates
    */
   virtual Vector GetNext (void) const;
 

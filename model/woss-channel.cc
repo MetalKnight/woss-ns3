@@ -1,6 +1,6 @@
 /* -*- Mode:C++; c-file-style:"gnu"; indent-tabs-mode:nil; -*- */
 /*
- * Copyright (c) 2015 Federico Guerra
+ * Copyright (c) 2015 2027 Federico Guerra
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License version 2 as
@@ -16,6 +16,11 @@
  * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
  * Author: Federico Guerra <WOSS@guerra-tlc.com>
+ */
+
+/**
+ * @file woss-channel.cc
+ * @brief Implementation of the WossChannel class
  */
 
 #ifdef NS3_WOSS_SUPPORT
@@ -102,6 +107,11 @@ WossChannel::TxPacket (Ptr<UanTransducer> src, Ptr<Packet> packet,
   double noisePwrDb = GetNoiseDbHz ( (double) txMode.GetCenterFreqHz () / 1000.0) + 10 * log10 (txMode.GetBandwidthHz ());
   double chAttThresDb = txPowerDb - m_channelEqSnrThresDb - noisePwrDb;
 
+  if ( chAttThresDb < 0.0 )
+    {
+      chAttThresDb = 0.0;
+    }
+
   NS_LOG_DEBUG ("noisePwrDb:" << noisePwrDb << "dB; chAttThresDb:"
                               << chAttThresDb << "dB; m_channelEqSnrThresDb:" << m_channelEqSnrThresDb << "dB");
 
@@ -150,11 +160,6 @@ WossChannel::TxPacket (Ptr<UanTransducer> src, Ptr<Packet> packet,
 
           Time delay = it->GetDelay ();
 
-          if ( chAttThresDb < 0.0 )
-            {
-              chAttThresDb = 0.0;
-            }
-
           for (int tapCnt = 0; it != j->GetEnd (); ++it, ++tapCnt)
             {
               double attChDb = -20.0 * ::std::log10 (::std::abs (it->GetAmp ()));
@@ -198,12 +203,15 @@ WossChannel::TxPacket (Ptr<UanTransducer> src, Ptr<Packet> packet,
           uint32_t dstNodeId = i->first->GetNode ()->GetId ();
           Ptr<Packet> copy = packet->Copy ();
 
-          Ptr<MobilityModel> rcvrMobility = i->first->GetNode ()->GetObject<MobilityModel> ();
-          double pathLossDb = m_prop->GetPathLossDb (senderMobility, rcvrMobility, txMode);
+          if ( g_log.IsEnabled (LOG_DEBUG) )
+            {
+              Ptr<MobilityModel> rcvrMobility = i->first->GetNode ()->GetObject<MobilityModel> ();
+              double pathLossDb = m_prop->GetPathLossDb (senderMobility, rcvrMobility, txMode);
 
-          NS_LOG_DEBUG ("dstNodeId = " << dstNodeId << ", txPowerDb=" << txPowerDb << "dB, pathLossDb="
-                                       << pathLossDb << "dB, rxPowerDb1="
-                                       << rxPowerDb << "dB, rxPowerDb2=" << (txPowerDb - pathLossDb) << "dB, delay=" << delay);
+              NS_LOG_DEBUG ("dstNodeId = " << dstNodeId << ", txPowerDb=" << txPowerDb << "dB, pathLossDb="
+                                           << pathLossDb << "dB, rxPowerDb1="
+                                           << rxPowerDb << "dB, rxPowerDb2=" << (txPowerDb - pathLossDb) << "dB, delay=" << delay);
+            }
 
           UanPdp normalizedPdp = j->NormalizeToSumNc ();
 

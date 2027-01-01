@@ -18,6 +18,11 @@
  * Author: Federico Guerra <WOSS@guerra-tlc.com>
  */
 
+/**
+ * @file woss-aloha-example.h
+ * @brief Experiment class of the WOSS aloha example
+ */
+
 #ifdef NS3_WOSS_SUPPORT
 
 #ifndef WOSS_ALOHA_EXAMPLE_H
@@ -31,7 +36,7 @@
 using namespace ns3;
 
 /**
- * \ingroup WOSS
+ * @ingroup woss
  *
  * Container for the parameters describing a single experiment.
  *
@@ -44,10 +49,16 @@ using namespace ns3;
  * The m_numNodes are allocated as the model selected by the m_posAllocSelector variable.
  * The default model is the list allocator, which will place its node over a straight line
  * (same latitude, 90 degrees bearing) with a inter-distance of 500m.
- * All nodes rae configured with the Aloha MAC and the Q-PSK as PHY modulation.
+ * All nodes are configured with the Aloha MAC and the Q-PSK as PHY modulation.
  * The WOSS library will create:
- *  -# an output result database in binary formact, \see Experiment::InitWossHelper ResDbFilePath attribute
- *  -# a temporary directory with the original bellhop output files \see Experiment::InitWossHelper WossWorkDirPath attribute
+ *  -# an output result database in binary format, @see Experiment::InitWossHelper ResDbFilePath attribute
+ *  -# a temporary directory with the original bellhop output files @see Experiment::InitWossHelper WossWorkDirPath attribute
+ *
+ * The default Bellhop model is BELLHOP_3D; set the BellhopModel command-line
+ * parameter to 0 to run the example in 2D mode. The custom bathymetry is a
+ * circle-symmetric radial profile and the custom altimetry is the cave-ceiling
+ * radial profile (both keyed at the reference coordinate), so the same
+ * environmental data is valid in both 2D and 3D modes.
  */
 class Experiment
 {
@@ -63,13 +74,14 @@ public:
   bool m_useMultithread; //!< Enable/disable WOSS multithread feature.
   bool m_useThreadPool; //!< Enable/disable WOSS multithread thread pool feature.
   bool m_useTimeEvolution; //!< Enable/disable the WOSS time evolution feature.
+  uint32_t m_bellhopModel; //!< Bellhop model: 0 = BELLHOP_2D, 1 = BELLHOP_3D (default), 2 = BELLHOP_N2D.
   uint32_t m_bytesTotal; //!< Total number of bytes received in a simulation run.
   UanTxMode m_dataMode; //!< List of UanTxModes used for data channels.
 
   /**
   * Callback to receive a packet.
   *
-  * \param socket The socket receiving packets.
+  * @param socket The socket receiving packets.
   */
   void ReceivePacket (Ptr<Socket> socket);
 
@@ -80,8 +92,8 @@ public:
    * or the \"a\" parameter, which controls the UanMacRcGw MaxReservations
    * attribute.
    *
-   * \param param The parameter value.
-   * \return The total number of bytes delivered.
+   * @param param The parameter value.
+   * @return The total number of bytes delivered.
    */
   uint32_t Run (uint32_t param);
 
