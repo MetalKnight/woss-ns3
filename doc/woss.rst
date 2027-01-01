@@ -357,11 +357,11 @@ logging is enabled at run time through the ``NS_LOG`` environment variable
 ``src/core/model/log.cc``). The following log components are defined by the
 module (paths relative to ``src/woss-ns3/``):
 
-- ``WossHelper`` — ``helper/woss-helper.cc:109``
-- ``WossChannel`` — ``model/woss-channel.cc:54``
-- ``WossPositionAllocator`` — ``model/woss-position-allocator.cc:41``
-- ``WossPropModel`` — ``model/woss-prop-model.cc:39``
-- ``WossWaypointMobilityModel`` — ``model/woss-waypoint-mobility-model.cc:37``
+- ``WossHelper`` — ``helper/woss-helper.cc```
+- ``WossChannel`` — ``model/woss-channel.cc```
+- ``WossPositionAllocator`` — ``model/woss-position-allocator.cc```
+- ``WossPropModel`` — ``model/woss-prop-model.cc```
+- ``WossWaypointMobilityModel`` — ``model/woss-waypoint-mobility-model.cc```
 
 Enable one component with all its log levels, for example:
 
